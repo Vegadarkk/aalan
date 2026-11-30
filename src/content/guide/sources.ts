@@ -189,7 +189,7 @@ export const GUIDE_SOURCES = {
   tajnid: source("https://www.tajnid.ma/", ["fr", "ar"], false, "2026-10-30"),
   // Visas (owner, 2026-11-11). Read on 11 Nov 2026, by a person in a browser where the site refuses
   // automated clients (france-visas.gouv.fr, the US pages, consulat.ma, acces-maroc.ma).
-  "schengen-demande": source("https://home-affairs.ec.europa.eu/policies/schengen/visa-policy/applying-schengen-visa_en", ["en"], true, "2026-11-11"),
+  "schengen-demande": source("https://home-affairs.ec.europa.eu/policies/schengen/schengen-visas/applying-schengen-visa_en", ["en"], true, "2026-11-11"),
   "france-visas": source("https://france-visas.gouv.fr/fr/maroc", ["fr", "en", "es", "ar"], true, "2026-11-11"),
   "france-visa-maroc": source("https://ma.diplomatie.gouv.fr/fr/demander-un-visa", ["fr", "ar"], true, "2026-11-11"),
   "espagne-visa-rabat": source("https://www.exteriores.gob.es/Consulados/rabat/es/ServiciosConsulares/Paginas/Procedimiento-de-solicitudes-de-visado.aspx", ["es"], true, "2026-11-11"),

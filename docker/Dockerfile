@@ -4,7 +4,7 @@
 # no NEXT_PUBLIC_* build argument, every setting is read at runtime.
 
 # The pin sits on one literal FROM line: Dependabot cannot read an image named through an ARG.
-FROM node:24.22.3-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54 AS base
+FROM node:24.22.3-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS base
 
 FROM base AS deps
 WORKDIR /src

@@ -46,7 +46,7 @@ describe("audience classification", () => {
   });
 
   it("refuses crawlers, our probes and load tests", () => {
-    for (const agent of ["Googlebot/2.1", "aalan-micro-probe/1.0", "k6/0.54 (https://k6.io/)", "joutiya-loadtest", "Mozilla/5.0 HeadlessChrome/131"]) expect(CRAWLER.test(agent)).toBe(true);
+    for (const agent of ["Googlebot/2.1", "aalan-micro-probe/1.0", "k6/0.54 (https://k6.io/)", "site-loadtest/1", "Mozilla/5.0 HeadlessChrome/131"]) expect(CRAWLER.test(agent)).toBe(true);
     expect(CRAWLER.test(IPHONE)).toBe(false);
   });
 

@@ -5,6 +5,7 @@ import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { isRtl, LOCALE_TAGS } from "@/config/site";
 import { routing } from "@/i18n/routing";
+import { AudienceBeacon } from "@/components/stats/audience-beacon";
 import { readex, ruqaa, tarifitFallback } from "@/lib/fonts";
 import { rootMetadata } from "@/lib/i18n/metadata";
 import "@/styles/globals.css";
@@ -27,7 +28,10 @@ export default async function ClosedLayout({ children, params }: { children: Rea
   setRequestLocale(locale);
   return (
     <html lang={LOCALE_TAGS[locale]} dir={isRtl(locale) ? "rtl" : "ltr"} data-theme="dark" className={`${readex.variable} ${tarifitFallback.variable} ${ruqaa.variable}`}>
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        {children}
+        <AudienceBeacon />
+      </body>
     </html>
   );
 }

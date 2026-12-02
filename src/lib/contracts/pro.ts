@@ -545,6 +545,8 @@ export type ProLogoResponse = { logo: string | null };
 /** `t`: the signature the page rendered (viewToken); a beacon without a valid one is not counted. */
 export const statsViewSchema = z.object({ scope: z.enum(["shop", "listing"]), id: z.string().max(64), t: z.string().max(64).optional() }).strict();
 export type StatsViewInput = z.infer<typeof statsViewSchema>;
+/** POST /api/stats/hit: the page shown, and on a page load's first view its referrer and query (UTM). */
+export const statsHitSchema = z.object({ p: z.string().max(512), r: z.string().max(1024).optional(), q: z.string().max(1024).optional() }).strict();
 
 export interface ShopStatsTotals {
   /** Storefront views (one per visitor and day). */

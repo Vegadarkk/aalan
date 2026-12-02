@@ -174,6 +174,8 @@ export const SELLER_PAYMENT_API = {
 /** View beacon of the cached listing and storefront pages (shop counters, src/lib/stats). */
 export const STATS_API = {
   view: "/api/stats/view",
+  /** The site's audience beacon (src/lib/audience): one page view, no cookie. */
+  hit: "/api/stats/hit",
 } as const;
 
 /** The opening list (newsletter of the launch, owner 2026-11-12): sign-up with double opt-in. */

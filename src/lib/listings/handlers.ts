@@ -1,4 +1,5 @@
 import "server-only";
+import { countAudienceEvent } from "@/lib/audience/counters";
 import { z } from "@/lib/zod";
 import { requireUser, type AuthContext } from "@/lib/auth/guards";
 import { applyDevice, applyTurnstilePass, deviceOf, jsonResponse } from "@/lib/auth/respond";
@@ -251,6 +252,7 @@ export async function handlePublish(request: Request, params: Params): Promise<R
   await assertQuotas(DEPOSIT_QUOTAS);
   const device = deviceOf(request);
   const outcome = await publish(actorOf(request, auth), request, id, { turnstileToken: input.turnstileToken, adultsOnlyAttestation: input.adultsOnlyAttestation === true, realEstateAttestation: input.realEstateAttestation === true, rentalAttestation: input.rentalAttestation === true, device });
+  await countAudienceEvent("listing", request.headers);
   const response = applyDevice(jsonResponse(outcome.response), device);
   return outcome.turnstilePassed ? applyTurnstilePass(response, device) : response;
 }

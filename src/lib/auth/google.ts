@@ -1,4 +1,5 @@
 import "server-only";
+import { countAudienceEvent } from "@/lib/audience/counters";
 import { randomBytes } from "node:crypto";
 import type { UpdateRequest, UserRecord } from "firebase-admin/auth";
 import { createRemoteJWKSet, jwtVerify, type JWTPayload, type JWTVerifyGetKey } from "jose";
@@ -193,7 +194,7 @@ async function ensureAuthUser(identity: GoogleIdentity, displayName: string, ret
   }
 }
 
-async function signUp(flow: AnonymousFlow, input: GoogleInput & { consents: NonNullable<GoogleInput["consents"]> }, identity: GoogleIdentity): Promise<Response> {
+async function signUp(flow: AnonymousFlow, input: GoogleInput & { consents: NonNullable<GoogleInput["consents"]> }, identity: GoogleIdentity, headers: Headers): Promise<Response> {
   if (!input.turnstileToken) throw new HttpError(400, "invalid_body", undefined, { details: [{ path: "turnstileToken", code: "required" }] });
   await checkTurnstile(flow, input.turnstileToken, "google");
   const displayName = sanitizeDisplayName(identity.name) ?? sanitizeDisplayName(localPart(identity.email)) ?? "Membre";
@@ -220,6 +221,7 @@ async function signUp(flow: AnonymousFlow, input: GoogleInput & { consents: NonN
   await setClaims(uid, { role: "individual" });
   const minted = await createSessionForUid(uid);
   await logConnection({ uid, event: "google_signup", ip: flow.identity.ip });
+  if (created) await countAudienceEvent("signup", headers);
   const body: GoogleResponse = { status: "signed_in", session: await sessionSummary(minted.user) };
   return finish(flow, signedIn(minted, body));
 }
@@ -283,7 +285,7 @@ async function googleSignIn(request: Request): Promise<Response> {
   const holder = await findUidByEmail(identity.email);
   if (holder && !(await displacePendingVariant(holder, identity.email, true))) throw new HttpError(409, "conflict", "an account exists under a variant of this e-mail");
   if (!input.consents) return respond<GoogleResponse>(flow, { status: "needs_consent", email: identity.email, displayName: identity.name });
-  return signUp(flow, { ...input, consents: input.consents }, identity);
+  return signUp(flow, { ...input, consents: input.consents }, identity, request.headers);
 }
 
 export const handleGoogle = anonymous(googleSignIn);

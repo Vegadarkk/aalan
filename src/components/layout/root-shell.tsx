@@ -15,6 +15,7 @@ import { readex, ruqaa, tarifitFallback } from "@/lib/fonts";
 import { Providers } from "./providers";
 import { SiteHeader } from "./site-header";
 import { ExamplesScript } from "@/components/examples/examples-script";
+import { AudienceBeacon } from "@/components/stats/audience-beacon";
 import { WelcomeScript } from "@/components/welcome/welcome-script";
 import { ThemeScript } from "./theme-script";
 import "@/styles/globals.css";
@@ -76,6 +77,7 @@ export async function RootShell({ locale, nonce, config, initialSession, clientN
                 page load that never reads a prefetch: none there (about 470 KB of RSC on the sign-up
                 page once the footer showed, audit zone 8 perf 5). */}
             <Footer publisher={companyName} prefetch={config === undefined} carriers={carriersEnabled} />
+            <AudienceBeacon />
           </Providers>
         </NextIntlClientProvider>
       </body>

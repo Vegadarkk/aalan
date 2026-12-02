@@ -28,12 +28,14 @@ export async function isSubscribed(email: string): Promise<boolean> {
 }
 
 /** Adds a confirmed address; a second click on the link keeps the first confirmation. */
-export async function confirmSubscriber(email: string, lang: NewsletterLang, now = new Date()): Promise<void> {
+export async function confirmSubscriber(email: string, lang: NewsletterLang, now = new Date()): Promise<boolean> {
   const doc: Subscriber = { email, lang, confirmedAt: Timestamp.fromDate(now) };
   try {
     await ref(subscriberId(email)).create(doc);
+    return true;
   } catch (error) {
     if ((error as { code?: unknown }).code !== ALREADY_EXISTS) throw error;
+    return false;
   }
 }
 

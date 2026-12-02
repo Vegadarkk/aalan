@@ -345,6 +345,26 @@ test("the Ventes page links to the tax guide, rendered from its source in Guide 
   await expect(page.getByRole("meter", { name: /^Points traités/ }).first()).toBeVisible();
 });
 
+test("the Audience page shows a period's figures and moves between days, months and free dates", async ({ page }) => {
+  await signIn(page, EMAIL, PASSWORD);
+  await page.getByRole("navigation").getByRole("link", { name: "Audience" }).first().click();
+  await expect(page).toHaveURL(`${admin}/audience`);
+  await expect(page.getByRole("heading", { name: "Audience", level: 1 })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Période" }).getByRole("link", { name: "Jour" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByText("Visites", { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Conversions" })).toBeVisible();
+  await page.getByRole("navigation", { name: "Période" }).getByRole("link", { name: "Mois" }).click();
+  await expect(page).toHaveURL(/vue=mois/);
+  await page.getByRole("link", { name: "Période précédente" }).click();
+  await expect(page.getByRole("link", { name: "Période suivante" })).toBeVisible();
+  await page.getByRole("navigation", { name: "Période" }).getByRole("link", { name: "Dates libres" }).click();
+  await page.getByLabel("Du").fill("2026-11-01");
+  await page.getByLabel("Au").fill("2026-11-30");
+  await page.getByRole("button", { name: "Afficher" }).click();
+  await expect(page).toHaveURL(/vue=libre&du=2026-11-01&au=2026-11-30/);
+  await expect(page.getByText("Du 1 nov. au 30 nov. 2026")).toBeVisible();
+});
+
 test("an admin edits a legal mention: the legal page shows it and the audit log records the change", async ({ page }) => {
   const receipt = `D-E2E-${randomId(6).toUpperCase()}`;
   await signIn(page, EMAIL, PASSWORD);

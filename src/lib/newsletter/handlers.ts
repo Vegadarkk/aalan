@@ -2,6 +2,7 @@ import "server-only";
 import mailchecker from "mailchecker";
 import { anonymous, beginAnonymous, checkTurnstile, respond, uniformDuration, type AnonymousFlow } from "@/lib/auth/anonymous";
 import { newsletterSubscribeSchema, newsletterTokenSchema, type NewsletterSubscribeResponse } from "@/lib/contracts/newsletter";
+import { countAudienceEvent } from "@/lib/audience/counters";
 import { emailNormHash } from "@/lib/db/repositories/users";
 import { serverEnv } from "@/lib/env";
 import { parseOpensAt } from "@/lib/launch/gate";
@@ -63,6 +64,8 @@ async function subscribe(request: Request): Promise<Response> {
   await enforceLimit("newsletter.subscribe.ip", flow.identity.ipBucket);
   await checkTurnstile(flow, input.turnstileToken, "newsletter");
   if (!mailchecker.isValid(input.email)) throw new HttpError(400, "disposable_email");
+  // Every sign-up past the robot check, for the audience funnel (owner, 2 Dec 2026).
+  await countAudienceEvent("optin", request.headers);
   if (!(await isSubscribed(input.email)) && (await mayMail(input.email)) && (await withinBudget(flow))) {
     const now = Date.now();
     // The link is a sign-up confirmation, not an account key: it may wait in the queue (a few
@@ -91,7 +94,7 @@ async function confirm(request: Request): Promise<Response> {
   const target = verifyConfirmToken((await readJson(request, newsletterTokenSchema)).token);
   if (!target) throw invalidToken();
   await assertQuotas(SIGNUP_QUOTAS);
-  await confirmSubscriber(target.email, target.lang);
+  if (await confirmSubscriber(target.email, target.lang)) await countAudienceEvent("optin_ok", request.headers);
   logger.info({ lang: target.lang }, "newsletter: address confirmed");
   return noContent();
 }

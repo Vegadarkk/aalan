@@ -1,4 +1,5 @@
 import "server-only";
+import { countAudienceEvent } from "@/lib/audience/counters";
 import mailchecker from "mailchecker";
 import type { Locale } from "@/config/site";
 import { closedAddress } from "@/lib/account/rules";
@@ -106,6 +107,7 @@ async function signup(request: Request): Promise<Response> {
     if (isEmailTaken(error)) return existingAccountAnswer(flow, error.uid, input.email, input.locale);
     throw error;
   }
+  await countAudienceEvent("signup", request.headers);
   // No name: the address is not proven yet, and the name is the caller's text.
   await sendVerificationMail({ uid, email: input.email, displayName: null, locale: input.locale, ...(input.next ? { next: input.next } : {}) });
   await logConnection({ uid, event: "signup", ip: flow.identity.ip });

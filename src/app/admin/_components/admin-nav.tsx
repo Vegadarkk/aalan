@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheck, BookOpen, ChartColumn, ChevronDown, CreditCard, FileText, Flag, Gauge, Landmark, LayoutDashboard, type LucideIcon, Receipt, Scale, ShieldAlert, UserCog, Users } from "lucide-react";
+import { Activity, BadgeCheck, BookOpen, ChartColumn, ChevronDown, CreditCard, FileText, Flag, Gauge, Landmark, LayoutDashboard, type LucideIcon, Receipt, Scale, ShieldAlert, UserCog, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
@@ -45,6 +45,7 @@ export const NAV_GROUPS: { label: string; items: Item[] }[] = [
   {
     label: "Pilotage",
     items: [
+      { href: "/audience", label: "Audience", icon: Activity, adminOnly: true },
       { href: "/statistiques", label: "Statistiques", icon: ChartColumn },
       { href: "/guide", label: "Guide démarches", icon: BookOpen },
       { href: "/ventes", label: "Ventes", icon: Receipt, adminOnly: true },

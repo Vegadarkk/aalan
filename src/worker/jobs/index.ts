@@ -25,6 +25,7 @@ import { expireOffers } from "./offer-expiry";
 import { sweepReportSla } from "./report-sla-sweep";
 import { checkGuideLinks } from "./guide-links";
 import { reviewChangedLinks } from "@/lib/guide/review";
+import { audienceFlush } from "@/lib/audience/flush";
 import { statsFlush } from "@/lib/stats/flush";
 
 // Phase 5 (design D19): queue "agent", its own consumer at concurrency 1 (createAgentWorker).
@@ -61,6 +62,7 @@ export const JOBS: Record<string, (job: Job) => Promise<unknown>> = {
   "guide-links": () => checkGuideLinks(),
   "guide-review": () => reviewChangedLinks(),
   "stats-flush": () => statsFlush(),
+  "audience-flush": () => audienceFlush(),
 };
 
 /** Repeatable jobs (UTC cron patterns), upserted at every start. */
@@ -71,6 +73,8 @@ export const SCHEDULES = {
   "purge-unactivated-hourly": { pattern: "5 * * * *", job: "purge-unactivated" },
   // 02:15 UTC (spec §5 "Compteurs"): the shops' counters of the closed UTC days, Valkey -> shopStats.
   "stats-flush-nightly": { pattern: "15 2 * * *", job: "stats-flush" },
+  // 02:20 UTC (owner, 2 Dec 2026): the site's audience of the closed UTC days, Valkey -> audienceDays.
+  "audience-flush-nightly": { pattern: "20 2 * * *", job: "audience-flush" },
   // 02:30 UTC (D16): published listings past expiresAt -> expired; 02:40: reminder 3 days before.
   "expire-listings-nightly": { pattern: "30 2 * * *", job: "expire-listings" },
   "listing-expiry-reminders-nightly": { pattern: "40 2 * * *", job: "listing-expiry-reminders" },

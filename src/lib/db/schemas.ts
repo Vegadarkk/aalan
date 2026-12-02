@@ -1395,6 +1395,8 @@ export const COLLECTIONS = {
   listingStats: "listingStats",
   /** shopStats/{proId}: a shop's daily counters (src/lib/stats/flush.ts). */
   shopStats: "shopStats",
+  /** audienceDays/{YYYY-MM-DD}: the site's audience of one UTC day (src/lib/audience/flush.ts). */
+  audienceDays: "audienceDays",
   uploads: "uploads",
   searchOutbox: "searchOutbox",
   contentOps: "contentOps",

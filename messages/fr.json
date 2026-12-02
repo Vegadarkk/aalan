@@ -715,6 +715,8 @@
       "copied": "Code copié",
       "aalanNumber": "Envoyez-le sur WhatsApp à",
       "openWhatsApp": "Ouvrir WhatsApp",
+      "qrAlt": "Scannez ce code avec l'appareil photo de votre téléphone pour ouvrir WhatsApp",
+      "qrHint": "WhatsApp est sur votre téléphone ? Scannez ce code avec son appareil photo : la conversation avec Aalan s'ouvre, le message déjà écrit. Il ne reste qu'à l'envoyer.",
       "expiresIn": "Code valable encore {time}",
       "waiting": "En attente de votre message…",
       "pollStopped": "Suivi automatique en pause : après avoir envoyé votre message, rechargez la page.",

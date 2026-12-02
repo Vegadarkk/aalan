@@ -68,6 +68,12 @@ describe("PendingCode", () => {
     expect(frHtml).not.toContain(">212600000000<");
   });
 
+  it("offers the WhatsApp link as a QR code on larger screens (owner's card, 2 Dec 2026)", () => {
+    const html = render("fr");
+    expect(html).toMatch(/<div class="hidden[^"]*md:flex[^"]*"><img src="data:image\/svg\+xml;charset=utf-8,%3Csvg[^"]*" width="112" height="112" alt="Scannez ce code/);
+    expect(html).toContain(fr.Auth.verifications.qrHint.replace(/'/g, "&#x27;"));
+  });
+
   it("gives the copy button a 44 px target", () => {
     const button = /<button[^>]*>(?:(?!<\/button>)[\s\S])*?Copier le code<\/button>/.exec(render("fr"))?.[0] ?? "";
     expect(button).toMatch(/class="[^"]*\bh-11\b/);

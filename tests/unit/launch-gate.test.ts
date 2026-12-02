@@ -50,8 +50,8 @@ describe("closedDecision", () => {
   });
 
   it("closes the API but its open list", () => {
-    for (const path of ["/api/health", "/api/config", "/api/csp-report", "/api/preview", "/api/webhooks/stripe", "/api/auth/logout", "/api/auth/action", "/api/newsletter/subscribe", "/api/newsletter/confirm", "/api/newsletter/unsubscribe"]) expect(closedDecision(path, LOCALES, "fr"), path).toEqual({ kind: "pass" });
-    for (const path of ["/api/auth/signup", "/api/auth/actions", "/api/auth/action/x", "/api/listings", "/api/healthz", "/api/webhooks/stripe/x", "/api/configx", "/api/newsletter", "/api/newsletter/list", "/api/newsletter/subscribe/x"]) expect(closedDecision(path, LOCALES, "fr"), path).toEqual({ kind: "closed-api" });
+    for (const path of ["/api/health", "/api/config", "/api/csp-report", "/api/preview", "/api/webhooks/stripe", "/api/auth/logout", "/api/auth/action", "/api/footer-directory/fr", "/api/footer-directory/rif", "/api/dev/storage/aalan-dev-kybc/u1/piece-1.pdf", "/api/newsletter/subscribe", "/api/newsletter/confirm", "/api/newsletter/unsubscribe"]) expect(closedDecision(path, LOCALES, "fr"), path).toEqual({ kind: "pass" });
+    for (const path of ["/api/auth/signup", "/api/footer-directory", "/api/footer-directory/fr/x", "/api/dev/mailbox", "/api/dev/storage", "/api/dev/storage/aalan-dev-media", "/api/auth/actions", "/api/auth/action/x", "/api/listings", "/api/healthz", "/api/webhooks/stripe/x", "/api/configx", "/api/newsletter", "/api/newsletter/list", "/api/newsletter/subscribe/x"]) expect(closedDecision(path, LOCALES, "fr"), path).toEqual({ kind: "closed-api" });
   });
 });
 

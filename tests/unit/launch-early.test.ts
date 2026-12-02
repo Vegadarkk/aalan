@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { assertPostingOpen, fromOpening, postingAllowed } from "@/lib/launch/early";
+import { assertPostingOpen, fromOpening, postingAllowed, postingOpensAtFor } from "@/lib/launch/early";
 import { HttpError } from "@/lib/http/errors";
 import { previewPass, proInvitePass } from "@/lib/launch/preview";
 
@@ -37,6 +37,19 @@ describe("posting before the opening", () => {
     expect(() => assertPostingOpen(post(), { role: "individual" }, new Date("2026-12-12T10:00:00Z"))).not.toThrow();
     vi.stubEnv("OPENS_AT", "");
     expect(() => assertPostingOpen(post(), { role: "individual" }, NOW)).not.toThrow();
+  });
+
+  it("tells /deposer when posting opens for an account that cannot post yet", () => {
+    vi.stubEnv("OPENS_AT", "2026-12-12T10:00:00Z");
+    vi.stubEnv("PREVIEW_SECRET", SECRET);
+    const opensAt = new Date("2026-12-12T10:00:00Z");
+    expect(postingOpensAtFor(proInvitePass(SECRET, "Inv1te".repeat(3)), "individual", NOW)).toEqual(opensAt);
+    expect(postingOpensAtFor(undefined, undefined, NOW)).toEqual(opensAt);
+    expect(postingOpensAtFor(undefined, "pro", NOW)).toBeNull();
+    expect(postingOpensAtFor(previewPass(SECRET), "individual", NOW)).toBeNull();
+    expect(postingOpensAtFor(undefined, "individual", opensAt)).toBeNull();
+    vi.stubEnv("OPENS_AT", "");
+    expect(postingOpensAtFor(undefined, "individual", NOW)).toBeNull();
   });
 
   it("dates from the opening while it is ahead", () => {

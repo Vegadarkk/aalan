@@ -43,7 +43,8 @@ type LoadState = { kind: "loading" } | { kind: "failed"; error: unknown } | { ki
 /** Statuses the API refuses to edit (service EDITABLE_STATUSES). */
 const READ_ONLY: readonly ListingStatus[] = ["sold", "removed", "purged"];
 
-export function PostWizard({ listingId, nonce }: { listingId: string; nonce?: string }) {
+/** `opening`: the opening date, formatted, while the site is closed (published means "visible at the opening"). */
+export function PostWizard({ listingId, nonce, opening }: { listingId: string; nonce?: string; opening?: string }) {
   const t = useTranslations("Listing.wizard");
   const config = usePublicConfig();
   const apiMessage = useApiErrorMessage();
@@ -152,12 +153,12 @@ export function PostWizard({ listingId, nonce }: { listingId: string; nonce?: st
   }
   return (
     <WizardProvider listing={state.listing} maxPhotos={state.listing.sellerType === "pro" ? (config?.upload.maxPhotosPro ?? MAX_PHOTOS_PRO) : (config?.upload.maxPhotos ?? MAX_PHOTOS_INDIVIDUAL)} mediaBaseUrl={ownerMediaBase(state.listing, config?.mediaBaseUrl ?? null)} onUnsavedLeave={onUnsavedLeave}>
-      <WizardScreens nonce={nonce} />
+      <WizardScreens nonce={nonce} opening={opening} />
     </WizardProvider>
   );
 }
 
-function WizardScreens({ nonce }: { nonce?: string }) {
+function WizardScreens({ nonce, opening }: { nonce?: string; opening?: string }) {
   const { listing, listingId, saveState, saveError, saveMode, retrySave, save, publishResult, setPublished, flush, held } = useWizard();
   const t = useTranslations("Listing");
   const locale = useLocale() as Locale;
@@ -215,8 +216,8 @@ function WizardScreens({ nonce }: { nonce?: string }) {
   if (screen === null || needsRedirect) return null;
 
   if (screen === WIZARD_DONE) {
-    if (publishResult) return <DoneScreen status={publishResult.status} slugId={publishResult.slugId ?? listing.slugId} url={publishResult.url} listingId={listingId} title={listing.title} />;
-    return <DoneScreen status={listing.status} slugId={listing.slugId} listingId={listingId} title={listing.title} />;
+    if (publishResult) return <DoneScreen status={publishResult.status} slugId={publishResult.slugId ?? listing.slugId} url={publishResult.url} listingId={listingId} title={listing.title} opening={opening} />;
+    return <DoneScreen status={listing.status} slugId={listing.slugId} listingId={listingId} title={listing.title} opening={opening} />;
   }
 
   const step = screen;

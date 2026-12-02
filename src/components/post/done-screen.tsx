@@ -22,12 +22,17 @@ interface DoneScreenProps {
   listingId: string;
   /** The listing's title, for « Mettre en avant » (zone 6 audit 6-04). */
   title?: string;
+  /**
+   * Before the opening (an invited shop): the opening date, formatted. Published then means "shown
+   * at the opening", and the public page is not reachable yet: no link to it, no promotion.
+   */
+  opening?: string;
 }
 
 const noSubscription = () => () => {};
 const shareSheetExists = () => typeof navigator.share === "function";
 
-export function DoneScreen({ status, slugId, url, listingId, title = "" }: DoneScreenProps) {
+export function DoneScreen({ status, slugId, url, listingId, title = "", opening }: DoneScreenProps) {
   const t = useTranslations("Listing.done");
   const locale = useLocale();
   const config = usePublicConfig();
@@ -70,12 +75,12 @@ export function DoneScreen({ status, slugId, url, listingId, title = "" }: DoneS
       <div className="flex flex-col gap-8">
         <StatusPanel
           icon={CircleCheck}
-          title={t("publishedTitle")}
+          title={opening ? t("readyTitle") : t("publishedTitle")}
           headingLevel="h1"
           celebrate
           actions={
             <>
-              {path ? (
+              {path && !opening ? (
                 <Button asChild>
                   <a href={path}>{t("viewListing")}</a>
                 </Button>
@@ -99,10 +104,10 @@ export function DoneScreen({ status, slugId, url, listingId, title = "" }: DoneS
             ) : null
           }
         >
-          {t("publishedBody")}
+          {opening ? t("readyBody", { date: opening }) : t("publishedBody")}
         </StatusPanel>
         {/* Where classifieds offer their options: right after the listing went online (6-04). */}
-        <PromoteOffer listingId={listingId} title={title} className="mx-auto w-full max-w-xl" />
+        {opening ? null : <PromoteOffer listingId={listingId} title={title} className="mx-auto w-full max-w-xl" />}
       </div>
     );
   }

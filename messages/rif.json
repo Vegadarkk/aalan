@@ -907,6 +907,11 @@
       "noPlanTitle": "Choisissez d'abord une offre",
       "noPlanBody": "Votre boutique est vérifiée, mais sans offre active elle ne peut pas publier d'annonce. Choisissez une offre, puis revenez déposer votre annonce : rien ne sera perdu.",
       "noPlanClosed": "Votre boutique est vérifiée, mais elle n'a pas d'offre active. Les abonnements ouvriront prochainement : vous pourrez alors en choisir une et publier.",
+      "soonTitle": "Le dépôt d'annonces ouvre bientôt",
+      "soonBody": "Votre compte est prêt. Les particuliers pourront déposer leurs annonces dès l'ouverture d'Aalan, le {date} (heure du Maroc). Vous pouvez déjà préparer vos photos et votre description.",
+      "soonProTitle": "Vous êtes un professionnel ?",
+      "soonProBody": "Une boutique validée peut publier dès maintenant : ses annonces seront visibles dès l'ouverture. Faites votre demande dans l'Espace Pro.",
+      "soonHome": "Retour à l'accueil",
       "choosePlan": "Choisir une offre",
       "proSpace": "Espace Pro"
     },
@@ -1154,6 +1159,8 @@
     "done": {
       "publishedTitle": "Annonce nnec teffeɣ",
       "publishedBody": "Ad tt-ẓren medden marra zi tura, i 60 n wussan. Tzemmreḍ ad tt-tbeddleḍ melmi ma texseḍ zi « Annonces inu ».",
+      "readyTitle": "Votre annonce est prête",
+      "readyBody": "Elle sera visible par tous dès l'ouverture d'Aalan, le {date} (heure du Maroc), pour 60 jours à partir de ce jour-là. Vous pouvez la modifier à tout moment depuis « Mes annonces ».",
       "viewListing": "Ẓar annonce",
       "share": "Bḍu annonce",
       "copyLink": "Nqel asaɣ",

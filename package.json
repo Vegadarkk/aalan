@@ -23,6 +23,7 @@
     "test:api": "firebase emulators:exec --only auth,firestore --project demo-aalan \"vitest run --config vitest.api.config.ts\"",
     "test:search": "vitest run --config vitest.search.config.ts",
     "test:e2e:only": "playwright test",
+    "test:e2e:launch": "firebase emulators:exec --only auth,firestore --project demo-aalan \"playwright test -c tests/e2e-launch/playwright.config.ts\"",
     "emulators": "firebase emulators:start --only auth,firestore --project demo-aalan",
     "create-admin": "node scripts/create-admin.ts",
     "dev:verify-phone": "node scripts/dev-verify-phone.ts"

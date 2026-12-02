@@ -32,3 +32,15 @@ export function assertPostingOpen(request: Request, claims: { role?: unknown }, 
   const teamPass = hasPreviewPass(readCookie(request.headers, PREVIEW_COOKIE), process.env.PREVIEW_SECRET);
   if (!postingAllowed({ closed, teamPass, role: claims.role })) throw new HttpError(403, "posting_closed");
 }
+
+/**
+ * The opening instant when posting is still closed for this page's visitor (an individual or a
+ * Pro not yet validated, without the team pass), else null: /deposer then says so up front
+ * instead of failing at the first category pick (2 Dec 2026 sign-up journeys).
+ */
+export function postingOpensAtFor(pass: string | undefined, role: unknown, now: Date = new Date()): Date | null {
+  const opensAt = opening();
+  const closed = isClosed(opensAt, now);
+  if (!opensAt || postingAllowed({ closed, teamPass: hasPreviewPass(pass, process.env.PREVIEW_SECRET), role })) return null;
+  return opensAt;
+}

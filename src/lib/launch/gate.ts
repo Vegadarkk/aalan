@@ -69,9 +69,12 @@ export const OPEN_PAGE_SEGMENTS: ReadonlySet<string> = new Set(["legal", "demarc
  * sign-out (a session from before the gate can always end), the opening list (owner, 12 Nov
  * 2026: the door takes e-mail sign-ups, src/lib/newsletter) and the audience beacon (owner, 2 Dec
  * 2026: the campaigns land on the door, src/lib/audience) and the e-mail action links' code check
- * (one-time codes, rate limited; see OPEN_PAGE_SEGMENTS).
+ * (one-time codes, rate limited; see OPEN_PAGE_SEGMENTS), and the footer's static directory
+ * (config and catalogs only, fetched by every page's footer: a 503 there was console noise), and
+ * the local stand-in for R2 (APP_ENV=dev only, signed PUTs; anywhere else the route answers 404,
+ * and the real R2 is never behind this gate).
  */
-const OPEN_API = /^\/api\/(?:health|config|csp-report|preview|auth\/(?:logout|action)|webhooks\/[a-z]+|newsletter\/(?:subscribe|confirm|unsubscribe)|stats\/hit)\/?$/;
+const OPEN_API = /^\/api\/(?:health|config|csp-report|preview|auth\/(?:logout|action)|footer-directory\/[a-z]{2,3}|webhooks\/[a-z]+|newsletter\/(?:subscribe|confirm|unsubscribe)|stats\/hit|dev\/storage\/[a-z0-9-]{1,63}\/[A-Za-z0-9._\/-]{1,512})\/?$/;
 
 /**
  * Pages added the day before the opening (owner, 16 Nov 2026): sign-in and sign-up, the account

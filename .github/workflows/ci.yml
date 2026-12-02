@@ -178,6 +178,9 @@ jobs:
             echo "MEILI_INDEX_KEY=$MEILI_INDEX_KEY"
           } >> "$GITHUB_ENV"
       - run: npm run test:e2e
+      # The invited sign-up journeys with the site closed (OPENS_AT ahead): standard to "Vendre", Pro to
+      # its first listing (tests/e2e-launch).
+      - run: npm run test:e2e:launch
       # Static map baseline (design D10): it must come from this Linux image (fonts), so while none is
       # committed this job renders it and publishes it as the "visual-baseline" artifact (and in the log,
       # base64 between markers). Commit it under tests/e2e/visual/static-map.spec.ts-snapshots/ to arm the test.

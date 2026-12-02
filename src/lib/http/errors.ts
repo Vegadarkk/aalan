@@ -64,6 +64,12 @@ export type ErrorCode =
   | "listing_unavailable"
   /** A save changing the screened content of a listing under a legal hold or an open report (409). */
   | "listing_under_review"
+  /**
+   * Google sign-in with a staff account on the public site (403). Only Google's holder of the
+   * account gets this answer (the credential proves it); the password login keeps answering
+   * `invalid_credentials` so the public host never confirms a staff password.
+   */
+  | "staff_account"
   /** Before the opening, only a validated Pro posts (invited shops, owner's card 24 Nov 2026) (403). */
   | "posting_closed"
   /** Phone reveal refused: account too young, e-mail unverified or quota reached. */

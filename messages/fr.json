@@ -757,6 +757,7 @@
       "payload_too_large": "Les informations envoyées sont trop volumineuses.",
       "unauthenticated": "Votre session a expiré. Reconnectez-vous.",
       "forbidden": "Vous n'avez pas accès à cette action.",
+      "staff_account": "Ce compte est un compte d'administration : il ne peut pas se connecter sur le site. Utilisez une autre adresse.",
       "csrf": "Votre session a changé. Rechargez la page, puis réessayez.",
       "origin": "La demande n'a pas pu être vérifiée. Rechargez la page, puis réessayez.",
       "not_found": "Ce service n'est pas disponible pour le moment. Réessayez plus tard.",

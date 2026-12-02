@@ -747,6 +747,7 @@
       "payload_too_large": "Isallen i tuzneḍ meqqren aṭas.",
       "unauthenticated": "Tukcimt nnec tekmel. Ɛawed kcem.",
       "forbidden": "War tesɛiḍ ca azref ad txedmeḍ aya.",
+      "staff_account": "Amiḍan-a d amiḍan n tdbelt: war yezmir ad yekcem ɣer usmel. Sexdem tansa nniḍen.",
       "csrf": "Tukcimt nnec tbeddel. Ɛawed rzem tasna, uca ɛawed.",
       "origin": "War nezmir ca ad nsenqed asuter. Ɛawed rzem tasna, uca ɛawed.",
       "not_found": "Lxedmet-a war telli ca ar dǧa. Ɛawed deffir mecṭuḥ.",

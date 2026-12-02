@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { BadgeCheck, BookOpen, ChartColumn, ChevronDown, CreditCard, FileText, Flag, Gauge, Landmark, LayoutDashboard, type LucideIcon, Receipt, Scale, ShieldAlert, UserCog, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
@@ -11,13 +11,15 @@ import { cn } from "@/lib/utils";
 // (Modération), the accounts, the figures and procedures (Pilotage), the admin's settings
 // (Réglages). A side menu from 1024 px, every section in view; below, a "Sections" button opens the
 // same groups. The current section is marked, the queues carry their counters (open, and overdue
-// in red).
+// in red). Group headings are plain uppercase labels over a divider; links carry an icon, the
+// regular text color and a hover fill, so the two never read alike (owner, 2 Dec 2026).
 
 type Counter = { count: number; overdue?: number; label: string } | null;
 
 interface Item {
   href: string;
   label: string;
+  icon: LucideIcon;
   adminOnly?: boolean;
   counter?: (counts: Workload) => Counter;
 }
@@ -28,34 +30,34 @@ export const NAV_GROUPS: { label: string; items: Item[] }[] = [
   {
     label: "Modération",
     items: [
-      { href: "/signalements", label: "Signalements", counter: (counts) => ({ count: sum(counts, "open"), overdue: sum(counts, "overdue"), label: "ouverts" }) },
-      { href: "/moderation", label: "Annonces retenues", counter: (counts) => ({ count: counts.listingsHeld, label: "à vérifier" }) },
-      { href: "/recours", label: "Recours", counter: (counts) => ({ count: counts.appeals.open, overdue: counts.appeals.overdue, label: "ouverts" }) },
+      { href: "/signalements", label: "Signalements", icon: Flag, counter: (counts) => ({ count: sum(counts, "open"), overdue: sum(counts, "overdue"), label: "ouverts" }) },
+      { href: "/moderation", label: "Annonces retenues", icon: ShieldAlert, counter: (counts) => ({ count: counts.listingsHeld, label: "à vérifier" }) },
+      { href: "/recours", label: "Recours", icon: Scale, counter: (counts) => ({ count: counts.appeals.open, overdue: counts.appeals.overdue, label: "ouverts" }) },
     ],
   },
   {
     label: "Comptes",
     items: [
-      { href: "/comptes", label: "Comptes" },
-      { href: "/pros", label: "Comptes Pro", counter: (counts) => ({ count: counts.proRequests, label: "demandes à vérifier" }) },
+      { href: "/comptes", label: "Comptes", icon: Users },
+      { href: "/pros", label: "Comptes Pro", icon: BadgeCheck, counter: (counts) => ({ count: counts.proRequests, label: "demandes à vérifier" }) },
     ],
   },
   {
     label: "Pilotage",
     items: [
-      { href: "/statistiques", label: "Statistiques" },
-      { href: "/guide", label: "Guide démarches" },
-      { href: "/ventes", label: "Ventes", adminOnly: true },
-      { href: "/autorites", label: "Autorités", adminOnly: true, counter: (counts) => ({ count: counts.authoritiesOpen, label: "en cours" }) },
+      { href: "/statistiques", label: "Statistiques", icon: ChartColumn },
+      { href: "/guide", label: "Guide démarches", icon: BookOpen },
+      { href: "/ventes", label: "Ventes", icon: Receipt, adminOnly: true },
+      { href: "/autorites", label: "Autorités", icon: Landmark, adminOnly: true, counter: (counts) => ({ count: counts.authoritiesOpen, label: "en cours" }) },
     ],
   },
   {
     label: "Réglages",
     items: [
-      { href: "/personnel", label: "Personnel", adminOnly: true },
-      { href: "/parametres/legal", label: "Mentions légales", adminOnly: true },
-      { href: "/parametres/paiements", label: "Paiement vendeur", adminOnly: true },
-      { href: "/parametres/quotas", label: "Quotas", adminOnly: true },
+      { href: "/personnel", label: "Personnel", icon: UserCog, adminOnly: true },
+      { href: "/parametres/legal", label: "Mentions légales", icon: FileText, adminOnly: true },
+      { href: "/parametres/paiements", label: "Paiement vendeur", icon: CreditCard, adminOnly: true },
+      { href: "/parametres/quotas", label: "Quotas", icon: Gauge, adminOnly: true },
     ],
   },
 ];
@@ -100,7 +102,8 @@ function Groups({ admin, counts, current, onNavigate, className }: { admin: bool
         aria-current={current === "/" ? "page" : undefined}
         className={linkClass}
       >
-        Tableau de bord
+        <LayoutDashboard aria-hidden="true" className={iconClass} />
+        <span className="truncate">Tableau de bord</span>
       </Link>
       {NAV_GROUPS.map((group, index) => {
         const items = group.items.filter((item) => admin || !item.adminOnly);
@@ -108,13 +111,14 @@ function Groups({ admin, counts, current, onNavigate, className }: { admin: bool
         const id = `${baseId}-group-${index}`;
         return (
           <div key={group.label} role="group" aria-labelledby={id} className="flex flex-col">
-            <p id={id} className="px-3 pt-4 pb-1 text-xs font-medium text-foreground-muted">
+            <p id={id} className={headingClass}>
               {group.label}
             </p>
             <ul className="flex flex-col">
               {items.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} onClick={onNavigate} aria-current={current === item.href ? "page" : undefined} className={linkClass}>
+                    <item.icon aria-hidden="true" className={iconClass} />
                     <span className="truncate">{item.label}</span>
                     {counts && item.counter ? <CounterPill counter={item.counter(counts)} /> : null}
                   </Link>
@@ -128,12 +132,19 @@ function Groups({ admin, counts, current, onNavigate, className }: { admin: bool
   );
 }
 
+// A section label, not a control: small uppercase, spaced, muted, over a divider, no hover.
+const headingClass = "mt-3 cursor-default border-t border-border px-3 pt-3 pb-1 text-[0.6875rem] leading-4 font-semibold tracking-[0.08em] text-foreground-muted uppercase select-none";
+
+// A link: icon, full-strength text, a fill on hover and on the current section (with the ochre bar).
 const linkClass = cn(
-  "relative flex min-h-9 items-center gap-2 rounded-md px-3 text-sm font-medium text-foreground-muted transition-colors hover:bg-surface-muted hover:text-foreground",
+  "group relative flex min-h-10 items-center gap-2.5 rounded-md px-3 text-sm font-medium text-foreground transition-colors lg:min-h-8 motion-reduce:transition-none",
+  "hover:bg-surface-muted active:bg-border/60",
   "before:absolute before:inset-y-1.5 before:start-0 before:w-[3px] before:rounded-full before:bg-primary before:opacity-0",
-  "aria-[current=page]:bg-surface-muted aria-[current=page]:text-foreground aria-[current=page]:before:opacity-100",
+  "aria-[current=page]:bg-surface-muted aria-[current=page]:font-semibold aria-[current=page]:before:opacity-100",
   "focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring",
 );
+
+const iconClass = "size-4 shrink-0 text-foreground-muted transition-colors group-hover:text-primary group-aria-[current=page]:text-primary motion-reduce:transition-none";
 
 /** The side menu (from `lg`): sticky under the header, scrolling on its own on a short screen. */
 export function AdminSideNav({ admin, counts }: { admin: boolean; counts: Workload | null }) {

@@ -40,6 +40,9 @@ describe("closedDecision", () => {
     expect(closedDecision("/fr/", LOCALES, "fr")).toEqual({ kind: "closed-home", locale: "fr" });
     expect(closedDecision("/fr/legal/cgu", LOCALES, "fr")).toEqual({ kind: "pass" });
     expect(closedDecision("/ar/demarches", LOCALES, "fr")).toEqual({ kind: "pass" });
+    // The e-mail action links work from a mail app or another browser, without the pass (2 Dec 2026).
+    expect(closedDecision("/fr/action", LOCALES, "fr")).toEqual({ kind: "pass" });
+    expect(closedDecision("/ar/action", LOCALES, "fr")).toEqual({ kind: "pass" });
     expect(closedDecision("/fr/demarches/vehicule", LOCALES, "fr")).toEqual({ kind: "pass" });
     expect(closedDecision("/fr/demarchesx", LOCALES, "fr")).toEqual({ kind: "redirect-home", locale: "fr" });
     expect(closedDecision("/rif/annonce/x-abcd", LOCALES, "fr")).toEqual({ kind: "redirect-home", locale: "rif" });
@@ -47,8 +50,8 @@ describe("closedDecision", () => {
   });
 
   it("closes the API but its open list", () => {
-    for (const path of ["/api/health", "/api/config", "/api/csp-report", "/api/preview", "/api/webhooks/stripe", "/api/auth/logout", "/api/newsletter/subscribe", "/api/newsletter/confirm", "/api/newsletter/unsubscribe"]) expect(closedDecision(path, LOCALES, "fr"), path).toEqual({ kind: "pass" });
-    for (const path of ["/api/auth/signup", "/api/listings", "/api/healthz", "/api/webhooks/stripe/x", "/api/configx", "/api/newsletter", "/api/newsletter/list", "/api/newsletter/subscribe/x"]) expect(closedDecision(path, LOCALES, "fr"), path).toEqual({ kind: "closed-api" });
+    for (const path of ["/api/health", "/api/config", "/api/csp-report", "/api/preview", "/api/webhooks/stripe", "/api/auth/logout", "/api/auth/action", "/api/newsletter/subscribe", "/api/newsletter/confirm", "/api/newsletter/unsubscribe"]) expect(closedDecision(path, LOCALES, "fr"), path).toEqual({ kind: "pass" });
+    for (const path of ["/api/auth/signup", "/api/auth/actions", "/api/auth/action/x", "/api/listings", "/api/healthz", "/api/webhooks/stripe/x", "/api/configx", "/api/newsletter", "/api/newsletter/list", "/api/newsletter/subscribe/x"]) expect(closedDecision(path, LOCALES, "fr"), path).toEqual({ kind: "closed-api" });
   });
 });
 
@@ -63,7 +66,7 @@ describe("sign-up the day before (owner, 16 Nov 2026)", () => {
   });
 
   it("lets the account pages and API through, never posting, search or messaging", () => {
-    for (const path of ["/fr/inscription", "/ar/connexion", "/fr/mot-de-passe-oublie", "/fr/action", "/fr/parametres", "/rif/verifications", "/fr/pro", "/fr/pro/abonnement", "/fr/anti-robot"]) {
+    for (const path of ["/fr/inscription", "/ar/connexion", "/fr/mot-de-passe-oublie", "/fr/parametres", "/rif/verifications", "/fr/pro", "/fr/pro/abonnement", "/fr/anti-robot"]) {
       expect(closedDecision(path, LOCALES, "fr", "signup"), path).toEqual({ kind: "pass" });
       expect(closedDecision(path, LOCALES, "fr"), path).toEqual({ kind: "redirect-home", locale: path.split("/")[1] });
     }

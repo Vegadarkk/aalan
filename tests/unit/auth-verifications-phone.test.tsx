@@ -31,8 +31,13 @@ describe("displayMoroccanPhone", () => {
     }
   });
 
-  it("leaves anything that is not a Moroccan number as given", () => {
-    expect(displayMoroccanPhone("+33612345678")).toBe("+33612345678");
+  it("groups a French number like the API (Aalan's WhatsApp number, numbers from abroad)", () => {
+    for (const typed of ["+33762667149", "+33 7 62 66 71 49", "0033762667149"]) expect(displayMoroccanPhone(typed), typed).toBe("+33 7 62 66 71 49");
+    expect(displayMoroccanPhone("+33612345678")).toBe(displayPhone("+33612345678"));
+  });
+
+  it("leaves anything that is neither Moroccan nor French as given", () => {
+    expect(displayMoroccanPhone("+4915112345678")).toBe("+4915112345678");
     expect(displayMoroccanPhone(" 12345 ")).toBe("12345");
     expect(displayMoroccanPhone("")).toBe("");
   });
@@ -55,11 +60,18 @@ describe("PendingCode", () => {
   it("shows both numbers in the national form, the person's kept left to right in Arabic", () => {
     const arHtml = render("ar");
     expect(arHtml).toContain(ar.Auth.verifications.codeBody.replace("{phone}", inSentence("06 18 92 58 71")));
-    expect(arHtml).toMatch(/<span dir="ltr" class="whitespace-nowrap[^"]*">06 00 00 00 00<\/span>/);
+    // Aalan's number, large and named, left to right in Arabic too (owner, 2 Dec 2026).
+    expect(arHtml).toMatch(/<p dir="ltr"[^>]*><span[^>]*>Aalan<\/span><span class="whitespace-nowrap[^"]*">06 00 00 00 00<\/span><\/p>/);
     const frHtml = render("fr");
     expect(frHtml).toContain(`Depuis le WhatsApp du ${inSentence("06 18 92 58 71")},`);
     expect(frHtml).not.toContain("0618925871");
     expect(frHtml).not.toContain(">212600000000<");
+  });
+
+  it("offers the WhatsApp link as a QR code on larger screens (owner's card, 2 Dec 2026)", () => {
+    const html = render("fr");
+    expect(html).toMatch(/<div class="hidden[^"]*md:flex[^"]*"><img src="data:image\/svg\+xml;charset=utf-8,%3Csvg[^"]*" width="112" height="112" alt="Scannez ce code/);
+    expect(html).toContain(fr.Auth.verifications.qrHint.replace(/'/g, "&#x27;"));
   });
 
   it("gives the copy button a 44 px target", () => {

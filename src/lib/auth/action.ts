@@ -8,6 +8,7 @@ import { applyEmailVerificationCode, verifyPasswordResetCode, type OobResult } f
 import { createSessionForUid } from "@/lib/firebase/session";
 import { HttpError } from "@/lib/http/errors";
 import { readJson } from "@/lib/http/json";
+import { withInvitePass } from "@/lib/launch/invite-pass";
 import { logConnection } from "@/lib/logging/connection-logs";
 import { logger } from "@/lib/logging/logger";
 import { removeSuppression } from "@/lib/mail/suppressions";
@@ -89,7 +90,8 @@ async function action(request: Request): Promise<Response> {
 
   if (input.mode === "resetPassword") {
     const email = await checkResetCode(input.oobCode);
-    return respond<ActionResponse>(flow, { status: "reset_ok", email });
+    // Before the opening the new password goes to an API the gate keeps for pass holders.
+    return withInvitePass(request, respond<ActionResponse>(flow, { status: "reset_ok", email }));
   }
   if (input.mode === "changeEmail") {
     // Checked, not consumed (Firebase would change the address itself): see confirmEmailChange.
@@ -126,7 +128,7 @@ async function action(request: Request): Promise<Response> {
   // The verification link opens a 14-day session: a sign-in for connectionLogs like any other.
   await logConnection({ uid, event: "login", ip: flow.identity.ip });
   const body: ActionResponse = { status: "verified", session: await sessionSummary(minted.user) };
-  return finish(flow, signedIn(minted, body));
+  return withInvitePass(request, finish(flow, signedIn(minted, body)));
 }
 
 export const handleAction = anonymous(action);

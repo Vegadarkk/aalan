@@ -57,25 +57,28 @@ export function isClosed(opensAt: Date | null, now: Date = new Date()): boolean 
  * Page segments still served while closed: the legal texts (mentions, CGU, privacy, cookies) and
  * the admin procedures guide, its rubrics included (owner, 11 Nov 2026: the guide opens before the
  * site so search engines index it early; sign-up, listings and the API stay closed), and the
- * opening list's unsubscribe page (owner, 16 Nov 2026: its e-mails start 7 days before the opening).
+ * opening list's unsubscribe page (owner, 16 Nov 2026: its e-mails start 7 days before the opening),
+ * and the e-mail action links (2 Dec 2026): a mail app or another browser has no pass, and the link
+ * gives an invited shop's pass back once it has proved the account (src/lib/launch/invite-pass.ts).
  */
-export const OPEN_PAGE_SEGMENTS: ReadonlySet<string> = new Set(["legal", "demarches", "liste-ouverture"]);
+export const OPEN_PAGE_SEGMENTS: ReadonlySet<string> = new Set(["legal", "demarches", "liste-ouverture", "action"]);
 
 /**
  * Public API paths still served while closed: health (uptime probe), the browser's config, CSP
  * reports, the preview pass, the providers' webhooks (Stripe, RevenueCat, mail, WhatsApp), the
  * sign-out (a session from before the gate can always end), the opening list (owner, 12 Nov
  * 2026: the door takes e-mail sign-ups, src/lib/newsletter) and the audience beacon (owner, 2 Dec
- * 2026: the campaigns land on the door, src/lib/audience).
+ * 2026: the campaigns land on the door, src/lib/audience) and the e-mail action links' code check
+ * (one-time codes, rate limited; see OPEN_PAGE_SEGMENTS).
  */
-const OPEN_API = /^\/api\/(?:health|config|csp-report|preview|auth\/logout|webhooks\/[a-z]+|newsletter\/(?:subscribe|confirm|unsubscribe)|stats\/hit)\/?$/;
+const OPEN_API = /^\/api\/(?:health|config|csp-report|preview|auth\/(?:logout|action)|webhooks\/[a-z]+|newsletter\/(?:subscribe|confirm|unsubscribe)|stats\/hit)\/?$/;
 
 /**
- * Pages added the day before the opening (owner, 16 Nov 2026): sign-in and sign-up, the e-mail
- * action links, the account settings and phone check, the Pro area (application, KYBC, shop card)
+ * Pages added the day before the opening (owner, 16 Nov 2026): sign-in and sign-up, the account
+ * settings and phone check, the Pro area (application, KYBC, shop card)
  * and the anti-robot challenge. Posting, search, messaging and favorites wait for OPENS_AT.
  */
-export const SIGNUP_PAGE_SEGMENTS: ReadonlySet<string> = new Set(["connexion", "inscription", "mot-de-passe-oublie", "action", "parametres", "verifications", "pro", "anti-robot"]);
+export const SIGNUP_PAGE_SEGMENTS: ReadonlySet<string> = new Set(["connexion", "inscription", "mot-de-passe-oublie", "parametres", "verifications", "pro", "anti-robot"]);
 
 /**
  * API added the day before the opening: every /api/auth and /api/account route, the Pro

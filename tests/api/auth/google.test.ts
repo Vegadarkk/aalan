@@ -262,7 +262,7 @@ describe("POST /api/auth/google", () => {
     const jar = new Jar();
     const first = await call<ErrorBody>(google, GOOGLE, { jar, body: body({ email }) });
     expect(first.status).toBe(403);
-    expect(first.body.error.code).toBe("forbidden");
+    expect(first.body.error.code).toBe("staff_account");
     const withConsents = await call<ErrorBody>(google, GOOGLE, { jar, body: body({ email }, { consents: CONSENTS, turnstileToken: "t" }) });
     expect(withConsents.status).toBe(403);
     expect((await auth().getUser(staff.uid)).customClaims).toMatchObject({ role: "admin" });

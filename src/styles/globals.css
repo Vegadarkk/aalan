@@ -2276,6 +2276,23 @@ html:has(.launch) {
   }
 }
 
+/* Aalan's WhatsApp number on /verifications (owner, 2 Dec 2026): three gold beats when the code
+   appears, then still (under 5 s: WCAG 2.2.2); nothing under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .wa-number {
+    animation: wa-number-beat 1.5s ease-in-out 0.4s 3;
+  }
+}
+@keyframes wa-number-beat {
+  50% {
+    border-color: var(--color-gold-300);
+    box-shadow:
+      0 0 0 4px rgb(226 184 101 / 0.35),
+      0 0 28px 6px rgb(226 184 101 / 0.35);
+    scale: 1.02;
+  }
+}
+
 @media print {
   @page {
     size: A4;

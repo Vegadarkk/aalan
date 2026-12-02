@@ -9,7 +9,7 @@ import { serverEnv } from "@/lib/env";
 import { auth } from "@/lib/firebase/admin";
 import { isStaff, readClaims, setClaims } from "@/lib/firebase/claims";
 import { createSessionForUid } from "@/lib/firebase/session";
-import { HttpError, forbidden, unavailable } from "@/lib/http/errors";
+import { HttpError, unavailable } from "@/lib/http/errors";
 import { readJson } from "@/lib/http/json";
 import { logConnection } from "@/lib/logging/connection-logs";
 import { logger } from "@/lib/logging/logger";
@@ -153,7 +153,7 @@ async function signInExisting(flow: AnonymousFlow, uid: string, identity: Google
   const record = await auth().getUser(uid);
   if (record.disabled) throw new HttpError(403, "account_disabled");
   const claims = readClaims(record.customClaims ?? {});
-  if (isStaff(claims)) throw forbidden("staff accounts sign in on the back office");
+  if (isStaff(claims)) throw new HttpError(403, "staff_account", "staff accounts sign in on the back office");
   await enforceSignInBudget(uid);
   const { passwordDropped } = await linkGoogleOnRecord(record, identity);
   const warn = (error: unknown) => logger.warn({ err: (error as Error).message }, "providers update skipped");
@@ -183,7 +183,7 @@ async function ensureAuthUser(identity: GoogleIdentity, displayName: string, ret
     if (!record) throw error;
     const state = await recordState(record);
     // A staff account has no documents either: it never becomes a member (its claims would be replaced).
-    if (state === "staff") throw forbidden("staff accounts sign in on the back office");
+    if (state === "staff") throw new HttpError(403, "staff_account", "staff accounts sign in on the back office");
     if (state === "orphan") {
       if (!retry) throw unavailable("auth record could not be created");
       await deleteOrphanRecord(record.uid);
@@ -271,7 +271,7 @@ async function googleSignIn(request: Request): Promise<Response> {
     const state = await recordState(record);
     if (state === "member") return signInExisting(flow, record.uid, identity, "google_login");
     // Staff accounts have no documents either and sign in on the back office only (§6).
-    if (state === "staff") throw forbidden("staff accounts sign in on the back office");
+    if (state === "staff") throw new HttpError(403, "staff_account", "staff accounts sign in on the back office");
     // Otherwise an orphan of a failed sign-up: the sign-up path reuses it.
   }
   // New account: the sign-up limits apply, a `needs_consent` pass included (§6).

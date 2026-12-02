@@ -68,6 +68,9 @@ async function main(): Promise<void> {
     ["public/brand/apple-touch-icon.png", await png(icon, 180, { flatten: true })],
     // 1200 x 630 (Facebook, WhatsApp, X large card), the full logo on cream.
     ["public/brand/og-default.png", await onCream(`${BRAND}aalan-logo-transparent.svg`, 1200, 630, 0.72)],
+    // E-mail header (src/lib/mail/templates/layout.ts): the logo on its own cream tile, so it reads
+    // in light and dark mail clients; 2x of its 160 px display width.
+    ["public/mail/aalan-logo.png", await sharp(`${BRAND}aalan-logo.svg`, { density: 600 }).resize(320).png({ compressionLevel: 9 }).toBuffer()],
     ["public/favicon.ico", ico(await Promise.all([16, 32, 48].map(async (size) => ({ size, data: await png(icon, size) }))))],
   ];
   for (const [path, data] of outputs) {

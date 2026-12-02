@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { BadgeCheck, Check, Copy, MessageCircle, Timer, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -18,6 +18,7 @@ import { apiGet, apiPost, isApiError, refreshSession } from "@/lib/auth/client";
 import { usePublicConfig } from "@/lib/config/client";
 import { AUTH_API, phoneStartSchema, type PhoneStartResponse, type PhoneStatusResponse } from "@/lib/contracts/auth";
 import { isolateLtr } from "@/lib/i18n/bidi";
+import { encodeQr, qrSvg } from "@/lib/qr/encode";
 import { FormMessage, useApiErrorMessage, useFieldMessage } from "./form-message";
 import { displayMoroccanPhone, phoneArgument } from "./phone-display";
 import { StatusPanel } from "./status-panel";
@@ -277,6 +278,16 @@ export function PendingCode({
     };
   }, [onVerified, onExpired, onReset, pollStopped]);
 
+  // The in-house encoder (src/lib/qr), as a data URL (img-src allows data:): never through innerHTML.
+  // Null if the link ever outgrew the encoder: the button and the number still do the job.
+  const qr = useMemo(() => {
+    try {
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qrSvg(encodeQr(state.waLink)))}`;
+    } catch {
+      return null;
+    }
+  }, [state.waLink]);
+
   async function copyCode() {
     try {
       await navigator.clipboard.writeText(state.code);
@@ -306,6 +317,24 @@ export function PendingCode({
         </Button>
       </div>
       <div className="flex flex-col gap-3">
+        {/* Where the message goes, as large as the code (owner, 2 Dec 2026: the small line was missed),
+            with a short gold pulse to draw the eye: three beats, under 5 s (WCAG 2.2.2), none under reduced motion (globals.css). */}
+        <div className="wa-number flex flex-col items-center gap-1 rounded-lg border-2 border-gold-400 bg-surface px-4 py-4 text-center">
+          <span className="text-sm font-medium text-foreground-muted">{t("aalanNumber")}</span>
+          <p dir="ltr" className="flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1">
+            <span className="text-2xl font-bold text-structure dark:text-gold-300">Aalan</span>
+            <span className="whitespace-nowrap text-2xl font-bold tabular-nums text-primary sm:text-3xl">{displayMoroccanPhone(`+${state.number.replace(/^\+/, "")}`)}</span>
+          </p>
+        </div>
+        {/* On a computer WhatsApp is often on the phone only: the same link as a QR code opens the
+            chat there with the message ready (owner's card, 2 Dec 2026). Hidden on small screens. */}
+        {qr ? (
+          <div className="hidden items-center gap-4 rounded-lg border border-border bg-surface-muted p-4 md:flex">
+            {/* eslint-disable-next-line @next/next/no-img-element -- a data: URL drawn in the browser, nothing for next/image to optimize. */}
+            <img src={qr} width={112} height={112} alt={t("qrAlt")} className="size-28 shrink-0 rounded-md bg-white" />
+            <p className="text-sm text-foreground-muted text-pretty">{t("qrHint")}</p>
+          </div>
+        ) : null}
         {/* Brand green, token-based; the speech-bubble glyph carries the WhatsApp identity. */}
         <Button asChild size="lg" variant="structure" className="w-full">
           <a href={state.waLink} target="_blank" rel="noopener noreferrer">
@@ -313,12 +342,6 @@ export function PendingCode({
             {t("openWhatsApp")}
           </a>
         </Button>
-        <p className="text-center text-sm text-foreground-muted">
-          {t("aalanNumber")}{" "}
-          <span dir="ltr" className="whitespace-nowrap font-medium text-foreground">
-            {displayMoroccanPhone(`+${state.number.replace(/^\+/, "")}`)}
-          </span>
-        </p>
       </div>
       <div className="flex flex-col gap-2 border-t border-border pt-4 text-sm text-foreground-muted sm:flex-row sm:items-center sm:justify-between">
         {/* The only live region: one line, which changes once (waiting -> paused). */}

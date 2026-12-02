@@ -3,7 +3,8 @@ import { LOCALE_TAGS } from "@/config/site";
 import { DEFAULT_LEGAL, type LegalConfig } from "@/config/legal";
 import { moroccoTimeZone } from "@/lib/i18n/morocco-time";
 
-// Shared e-mail layout: table-based HTML, inline styles only, no remote image, no tracking pixel.
+// Shared e-mail layout: table-based HTML, inline styles only, no tracking pixel. One remote image:
+// the static header logo (owner, 2 Dec 2026), the same URL for every recipient (no per-mail id).
 // Brand tokens mirror src/styles/globals.css (ochre primary, cream surfaces, deep green text).
 
 /** Copy exists in French and Arabic; Tarifit falls back to French until a native review. */
@@ -275,8 +276,9 @@ export function renderLayout(input: LayoutInput): BuiltMail {
     `<table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;" dir="${dir}">` +
     // Wordmark
     `<tr><td style="padding:0 8px 20px;text-align:${align};">` +
-    `<span style="font-family:Georgia,'Times New Roman',serif;font-size:28px;font-weight:700;letter-spacing:0.5px;color:${COLORS.primary};">Aalan</span>` +
-    `<div style="width:48px;height:3px;margin-top:8px;background:${COLORS.rule};border-radius:2px;${rtl ? "margin-left:auto;" : ""}"></div>` +
+    // The logo on its cream tile (public/mail/aalan-logo.png, 2x, scripts/brand-assets.ts); a client
+    // that blocks images shows the alt text in the former wordmark's style.
+    `<img src="${escapeHtml(`${input.siteUrl.replace(/\/$/, "")}/mail/aalan-logo.png`)}" width="160" height="86" alt="Aalan" style="display:${rtl ? "inline-block" : "block"};border:0;outline:none;width:160px;height:auto;font-family:Georgia,'Times New Roman',serif;font-size:28px;font-weight:700;letter-spacing:0.5px;color:${COLORS.primary};">` +
     `</td></tr>` +
     // Card
     `<tr><td style="padding:32px 28px;background:${COLORS.card};border:1px solid ${COLORS.cardBorder};border-radius:16px;text-align:${align};">${body.join("")}</td></tr>` +

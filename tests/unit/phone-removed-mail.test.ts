@@ -55,7 +55,7 @@ describe("phoneRemoved", () => {
 
   it("escapes interpolated values", () => {
     const rendered = renderMail({ template: "phoneRemoved", locale: "fr", to: "nadia@example.com", data: { displayName: '<img src=x onerror="1">', phone: "<b>0600</b>" } });
-    expect(rendered.html).not.toContain("<img");
+    expect(rendered.html).not.toContain("<img src=x"); // the header logo is the only image
     expect(rendered.html).not.toContain("<b>");
     expect(rendered.html).toContain("&lt;b&gt;0600&lt;/b&gt;");
   });

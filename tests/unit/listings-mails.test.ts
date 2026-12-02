@@ -191,7 +191,7 @@ describe("expiry mails", () => {
 
   it("interpolated titles are escaped in the HTML", () => {
     const mail = renderMail({ template: "listingExpired", locale: "fr", to: "salma@example.com", data: { displayName: "Salma", title: "<img src=x onerror=alert(1)>", purgeAt: "2027-10-16T02:30:00.000Z" } });
-    expect(mail.html).not.toContain("<img");
+    expect(mail.html).not.toContain("<img src=x"); // the header logo is the only image
     expect(mail.html).toContain("&lt;img");
   });
 });

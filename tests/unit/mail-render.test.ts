@@ -191,7 +191,9 @@ describe("renderMail", () => {
         expect(rendered.html).not.toContain("http://");
         if (DOOR_TEMPLATES.has(template)) return;
         expect(rendered.html).toContain("max-width:560px");
-        expect(rendered.html).not.toMatch(/<img/);
+        // One image only: the static header logo, same URL for everyone (no tracking), alt "Aalan".
+        expect(rendered.html.match(/<img /g)).toHaveLength(1);
+        expect(rendered.html).toContain(`<img src="${SITE}/mail/aalan-logo.png" width="160" height="86" alt="Aalan"`);
         expect(rendered.html).not.toContain("http://");
         if (locale === "ar") {
           expect(rendered.html).toContain('<html lang="ar" dir="rtl">');

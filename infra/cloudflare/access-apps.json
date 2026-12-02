@@ -12,7 +12,7 @@
       ],
       "type": "self_hosted",
       "session_duration": "8h",
-      "same_site_cookie_attribute": "strict",
+      "same_site_cookie_attribute": "lax",
       "allowed_idps": [
         "${ACCESS_GOOGLE_IDP_ID}"
       ],
@@ -140,7 +140,7 @@
       ],
       "type": "self_hosted",
       "session_duration": "8h",
-      "same_site_cookie_attribute": "strict",
+      "same_site_cookie_attribute": "lax",
       "allowed_idps": [
         "${ACCESS_GOOGLE_IDP_ID}"
       ],

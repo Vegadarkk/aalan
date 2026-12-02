@@ -16,6 +16,8 @@ import { COLLECTIONS, type UserDoc } from "@/lib/db/schemas";
 import { getUploads } from "@/lib/db/repositories/uploads";
 import { getUser } from "@/lib/db/repositories/users";
 import { HttpError } from "@/lib/http/errors";
+import { alert } from "@/lib/alert";
+import { serverEnv } from "@/lib/env";
 import { sendMail } from "@/lib/mail";
 import { listingRecipient } from "@/lib/mail/recipients";
 import { newListingId, slugify } from "@/lib/listings/ids";
@@ -25,6 +27,7 @@ import { firstStrictIssue } from "@/lib/moderation/free-text";
 import { isPhoneVerificationConfigured } from "@/lib/phone-verify/config";
 import { normalizeMobile } from "@/lib/phone/normalize";
 import { consume } from "@/lib/quota";
+import { applicationAlert } from "./application-alert";
 import { COMMITMENTS_VERSION, sectorCommitmentScope } from "./commitments";
 import { isEuCompany, KYBC_NOTICE_VERSION, primaryIdentifier, primaryIdentifierOk } from "./kybc";
 import { publishesAsPro, storefrontShown, transition } from "./lifecycle";
@@ -172,6 +175,8 @@ export async function submitApplication(actor: ProActor, input: ProApplyInput, n
   // The application's acknowledgement (audit L4-16); sendMail logs a failure, never throws.
   const to = await listingRecipient(uid).catch(() => null);
   if (to) await sendMail({ locale: to.locale, to: to.email, priority: "transactional", template: "proApplicationReceived", idempotencyKey: `proApplicationReceived-${proId}-${now.getTime()}`, data: { displayName: to.displayName, shopName: input.name } });
+  // Staff are told the same day, back office up or not (owner, 2 Dec 2026); alert() never throws.
+  await alert(applicationAlert(proId, written, { revalidation, adminHost: serverEnv().ADMIN_HOST }));
   return { proId };
 }
 

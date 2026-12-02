@@ -31,6 +31,8 @@ import { getProProfile, launchOfferSeatsGranted, launchOfferSeatsRef } from "@/l
 import { getUserRecord } from "@/lib/db/repositories/profiles";
 import { getUserPrivate } from "@/lib/db/repositories/users";
 import { COLLECTIONS } from "@/lib/db/schemas";
+import { setAlertChannels } from "@/lib/alert";
+import type { Alert } from "@/lib/alert/types";
 import { resetServerEnv } from "@/lib/env";
 import { db } from "@/lib/firebase/admin";
 import { getClaims, updateClaims } from "@/lib/firebase/claims";
@@ -125,9 +127,14 @@ describe("POST /api/pro/apply", () => {
   it("creates one pending shop per account and records the notice shown", async () => {
     const owner = await member({ phone: freshPhone() });
     const piece = await kybPiece(owner);
-    const result = await applyAs(owner, application([piece]));
+    const send = vi.fn(async (_event: Alert) => undefined);
+    setAlertChannels([{ name: "test", send }]);
+    const result = await applyAs(owner, application([piece])).finally(() => setAlertChannels(undefined));
     expect(result.status).toBe(201);
     expect(result.body.status).toBe("pending_verification");
+    // Staff are alerted the same day (owner, 2 Dec 2026).
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send.mock.calls[0]?.[0]).toMatchObject({ severity: "P2", title: expect.stringContaining(`Nouvelle demande Pro`) });
     const profile = await getProProfile(result.body.proId);
     expect(profile).toMatchObject({ ownerUid: owner.uid, lifecycle: "pending_verification", plan: "none", legal: { ice: "001234567000089" } });
     expect(profile?.kybc).toMatchObject({ status: "submitted", iceFormatOk: true, uploadIds: [piece], noticeVersion: KYBC_NOTICE_VERSION });

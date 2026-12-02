@@ -80,6 +80,7 @@ const TABLE: Record<BackedUpId, Omit<BackupCollection, "id">> = {
   listings: { scope: "root", timeField: "updatedAt" },
   listingStats: { scope: "root", timeField: null },
   shopStats: { scope: "root", timeField: "updatedAt" },
+  audienceDays: { scope: "root", timeField: null },
   uploads: { scope: "root", timeField: "updatedAt" },
   searchOutbox: { scope: "root", timeField: null },
   contentOps: { scope: "root", timeField: null },

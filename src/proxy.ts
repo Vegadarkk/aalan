@@ -18,6 +18,7 @@ import { mediaBaseUrl } from "@/lib/storage/keys";
 import { robotsTag } from "@/lib/security/robots";
 import { closedDecision, launchPhase, OPENING_SEGMENT, parseOpensAt } from "@/lib/launch/gate";
 import { hasPreviewPass, hasProInvitePass, PREVIEW_COOKIE } from "@/lib/launch/preview";
+import { attributionFragment } from "@/lib/audience/classify";
 
 const handleI18nRouting = createMiddleware(routing);
 
@@ -303,7 +304,10 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   // proxy, so client navigations never loop here.
   if (QUERYLESS_SEGMENTS.has(pageSegment(pathname)) && request.nextUrl.search) {
     const clean = request.nextUrl.clone();
+    // Campaign tags and ad click ids ride in the fragment for the audience beacon (src/lib/audience).
+    const fragment = attributionFragment(clean.search);
     clean.search = "";
+    if (fragment) clean.hash = fragment;
     return NextResponse.redirect(clean, 308);
   }
 

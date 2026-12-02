@@ -64,10 +64,11 @@ export const OPEN_PAGE_SEGMENTS: ReadonlySet<string> = new Set(["legal", "demarc
 /**
  * Public API paths still served while closed: health (uptime probe), the browser's config, CSP
  * reports, the preview pass, the providers' webhooks (Stripe, RevenueCat, mail, WhatsApp), the
- * sign-out (a session from before the gate can always end) and the opening list (owner, 12 Nov
- * 2026: the door takes e-mail sign-ups, src/lib/newsletter).
+ * sign-out (a session from before the gate can always end), the opening list (owner, 12 Nov
+ * 2026: the door takes e-mail sign-ups, src/lib/newsletter) and the audience beacon (owner, 2 Dec
+ * 2026: the campaigns land on the door, src/lib/audience).
  */
-const OPEN_API = /^\/api\/(?:health|config|csp-report|preview|auth\/logout|webhooks\/[a-z]+|newsletter\/(?:subscribe|confirm|unsubscribe))\/?$/;
+const OPEN_API = /^\/api\/(?:health|config|csp-report|preview|auth\/logout|webhooks\/[a-z]+|newsletter\/(?:subscribe|confirm|unsubscribe)|stats\/hit)\/?$/;
 
 /**
  * Pages added the day before the opening (owner, 16 Nov 2026): sign-in and sign-up, the e-mail

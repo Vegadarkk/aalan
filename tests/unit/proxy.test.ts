@@ -206,7 +206,9 @@ describe("proxy", () => {
   it("sends category pages with a query string to the clean path (308)", async () => {
     const response = await proxy(request("/fr/c/vehicules/casablanca?x=123&utm_source=a"));
     expect(response.status).toBe(308);
-    expect(response.headers.get("location")).toBe("https://joutiya.ma/fr/c/vehicules/casablanca");
+    // Campaign tags ride in the fragment for the audience beacon; the rest of the query is dropped.
+    const location = new URL(response.headers.get("location")!);
+    expect(`${location.pathname}${location.search}${location.hash}`).toBe(`/fr/c/vehicules/casablanca#aud=${encodeURIComponent("utm_source=a")}`);
     expect(checkPageLimits).not.toHaveBeenCalled();
     expect((await proxy(request("/fr/c/vehicules/casablanca"))).status).toBe(200);
     // Other pages keep their query.

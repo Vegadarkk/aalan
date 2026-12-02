@@ -93,9 +93,13 @@ Si vous consultez {brand} depuis l'Espace économique européen, le Royaume-Uni 
 
 ## 5. Mesure d'audience {#audience}
 
-{brand} n'utilise aucun outil de mesure d'audience ni aucun bouton de réseau social qui dépose des traceurs. Les statistiques montrées aux vendeurs (vues, favoris, contacts) sont calculées sur nos serveurs, sans traceur.
+{brand} mesure sa fréquentation avec son propre outil, hébergé sur ses serveurs, sans cookie, sans stockage sur votre appareil et sans aucun prestataire tiers. Il sert uniquement à produire des statistiques anonymes pour {brand} : nombre de visites et de pages vues, pages consultées, site ou campagne d'où vient la visite (par exemple un lien de nos publications sur les réseaux sociaux), pays, type d'appareil, navigateur et système. Ces statistiques ne sont jamais croisées avec d'autres données, ni transmises à quiconque.
 
-Si nous ajoutons un jour une mesure d'audience ou des balises de mesure de nos campagnes publicitaires, elles seront décrites sur cette page et, si la loi l'exige, soumises à votre accord.
+Pour reconnaître une même visite dans la journée, nos serveurs calculent une empreinte à partir de votre adresse IP, de votre navigateur et d'une valeur aléatoire changée chaque jour puis effacée : l'empreinte ne peut pas être recalculée ensuite, ne vous suit pas d'un jour à l'autre et ne permet pas de vous identifier. Votre adresse IP et le détail de votre navigateur ne sont pas conservés ; seuls des totaux par jour le sont, 25 mois au plus. Cette mesure, strictement limitée aux statistiques d'audience, ne demande pas votre accord.
+
+Vous pouvez vous y opposer à tout moment : activez le réglage « Global Privacy Control » ou « Ne pas me pister » (Do Not Track) de votre navigateur, et aucune de vos pages vues ne sera comptée.
+
+{brand} n'utilise aucun bouton de réseau social qui dépose des traceurs. Les statistiques montrées aux vendeurs (vues, favoris, contacts) sont calculées sur nos serveurs, sans traceur. Si nous ajoutons un jour des balises de mesure de nos campagnes publicitaires, elles seront décrites sur cette page et, si la loi l'exige, soumises à votre accord.
 
 ## 6. Vos choix {#choix}
 

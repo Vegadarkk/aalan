@@ -1,4 +1,5 @@
 import "server-only";
+import { countAudienceEvent } from "@/lib/audience/counters";
 import { requireUser } from "@/lib/auth/guards";
 import { uploadIdSchema } from "@/lib/contracts/media";
 import { pinsInputSchema, sectionsInputSchema } from "@/lib/contracts/catalog";
@@ -33,6 +34,7 @@ export async function handleApply(request: Request): Promise<Response> {
   const check = await verifyTurnstile(input.turnstileToken, { action: "pro-apply", remoteIp: ip, hostname: new URL(serverEnv().SITE_URL).hostname });
   if (!check.ok) throw new HttpError(403, "turnstile_failed");
   const { proId } = await submitApplication({ auth, ip }, input);
+  await countAudienceEvent("pro_apply", request.headers);
   const body: ProApplyResponse = { proId, status: "pending_verification" };
   return json(body, { status: 201 });
 }

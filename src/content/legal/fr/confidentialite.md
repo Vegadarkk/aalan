@@ -510,7 +510,7 @@ Aucune mesure ne supprime tout risque. Protégez aussi votre compte : un mot de 
 
 ## 11. Cookies et traceurs {#cookies}
 
-Les cookies et traceurs utilisés par {brand}, leurs finalités et leurs durées sont décrits sur la page « Gestion des cookies ». Tant qu'{brand} n'utilise que des cookies nécessaires, aucun accord n'est demandé. Dès que des traceurs soumis à votre accord sont utilisés, une bannière vous le demande, et vous pouvez modifier vos choix à tout moment par le lien « Gérer mes cookies », en bas de chaque page.
+Les cookies et traceurs utilisés par {brand}, leurs finalités et leurs durées sont décrits sur la page « Gestion des cookies », comme la mesure d'audience sans cookie de {brand} (statistiques anonymes, sans prestataire tiers, à laquelle vous pouvez vous opposer par le réglage « Global Privacy Control » ou « Ne pas me pister » de votre navigateur). Tant qu'{brand} n'utilise que des cookies nécessaires, aucun accord n'est demandé. Dès que des traceurs soumis à votre accord sont utilisés, une bannière vous le demande, et vous pouvez modifier vos choix à tout moment par le lien « Gérer mes cookies », en bas de chaque page.
 
 ## 12. Modifications de cette politique {#modifications}
 

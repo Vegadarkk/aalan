@@ -64,7 +64,8 @@ describe("savedSearchAlert", () => {
     expect(rendered.html).toContain("Vélos &lt;Casa&gt; &amp; co");
     expect(rendered.html).not.toContain("<Casa>");
     expect(rendered.html).toContain(`href="${SITE}/fr/annonce/velo-de-ville-casablanca-abcd2345"`);
-    expect(rendered.html).not.toMatch(/<img|<script/);
+    expect(rendered.html.match(/<img /g)).toHaveLength(1); // the header logo only
+    expect(rendered.html).not.toMatch(/<script/);
     expect(rendered.text).toContain("1 500 DH, Casablanca");
   });
 

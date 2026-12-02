@@ -12,7 +12,9 @@ test("public pages send the audience beacon without a cookie, once per page show
   const first = page.waitForResponse((response) => new URL(response.url()).pathname === "/api/stats/hit");
   await page.goto("/fr?utm_source=e2e&utm_campaign=audience");
   expect((await first).status()).toBe(204);
+  // The home page drops its query (308, src/proxy.ts): the tags come back from the #aud= fragment, then leave the address bar.
   expect(bodies[0]).toEqual({ p: "/fr", q: "?utm_source=e2e&utm_campaign=audience" });
+  await expect(page).toHaveURL(/\/fr$/);
   expect((await context.cookies()).some((cookie) => /aud|visit/i.test(cookie.name))).toBe(false);
 
   const second = page.waitForResponse((response) => new URL(response.url()).pathname === "/api/stats/hit");

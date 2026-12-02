@@ -80,3 +80,12 @@ describe("audience day model", () => {
     expect(sums.dims.src).toEqual([{ k: "google", n: 3 }, { k: "facebook", n: 2 }]);
   });
 });
+
+describe("attribution fragment", () => {
+  it("keeps only campaign tags and click ids, encoded for a fragment", async () => {
+    const { attributionFragment } = await import("@/lib/audience/classify");
+    expect(attributionFragment("?utm_source=meta&utm_campaign=j10-test&x=1")).toBe(`aud=${encodeURIComponent("utm_source=meta&utm_campaign=j10-test")}`);
+    expect(attributionFragment("?page=2")).toBeNull();
+    expect(attributionFragment("")).toBeNull();
+  });
+});

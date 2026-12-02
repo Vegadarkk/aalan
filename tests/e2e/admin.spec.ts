@@ -358,11 +358,45 @@ test("the Audience page shows a period's figures and moves between days, months 
   await page.getByRole("link", { name: "Période précédente" }).click();
   await expect(page.getByRole("link", { name: "Période suivante" })).toBeVisible();
   await page.getByRole("navigation", { name: "Période" }).getByRole("link", { name: "Dates libres" }).click();
-  await page.getByLabel("Du").fill("2026-11-01");
-  await page.getByLabel("Au").fill("2026-11-30");
+  await page.getByLabel("Du", { exact: true }).fill("2026-11-01");
+  await page.getByLabel("Au", { exact: true }).fill("2026-11-30");
   await page.getByRole("button", { name: "Afficher" }).click();
   await expect(page).toHaveURL(/vue=libre&du=2026-11-01&au=2026-11-30/);
   await expect(page.getByText("Du 1 nov. au 30 nov. 2026")).toBeVisible();
+
+  // A stored day (audience-flush): its figures, sources and campaigns.
+  const day = "2026-11-15";
+  const rows = (pairs: [string, number][]) => pairs.map(([k, n]) => ({ k, n }));
+  await getFirestore(firebase())
+    .collection("audienceDays")
+    .doc(day)
+    .set({
+      day,
+      pageviews: 42,
+      visits: 12,
+      visitors: 10,
+      engaged: 7,
+      hours: { pv: Array.from({ length: 24 }, (_, hour) => (hour >= 9 && hour <= 22 ? 3 : 0)), vi: Array.from({ length: 24 }, (_, hour) => (hour >= 9 && hour <= 20 ? 1 : 0)) },
+      dims: {
+        src: rows([["instagram", 6], ["direct", 4], ["google", 2]]),
+        ref: rows([["l.instagram.com", 6], ["google.com", 2]]),
+        utm: rows([["instagram / paid / j10-test", 6]]),
+        cc: rows([["MA", 9], ["FR", 3]]),
+        dev: rows([["mobile", 10], ["ordinateur", 2]]),
+        br: rows([["Instagram (in-app)", 6], ["Chrome", 4], ["Safari", 2]]),
+        os: rows([["Android", 7], ["iOS", 3], ["Windows", 2]]),
+        in: rows([["/fr", 9], ["/ar", 3]]),
+        p: rows([["/fr", 20], ["/fr/annonce/velo-casablanca-abcd2345", 12], ["/ar", 10]]),
+      },
+      events: { optin: 3, optin_ok: 2, signup: 1, pro_apply: 0, listing: 0 },
+      eventSources: { optin: rows([["instagram", 3]]), optin_ok: rows([["instagram", 2]]), signup: rows([["direct", 1]]), pro_apply: [], listing: [] },
+      flushedAt: new Date(),
+    });
+  await page.goto(`${admin}/audience?vue=jour&date=${day}`);
+  await expect(page.getByText("Dimanche 15 novembre 2026")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sources" }).locator("..").locator("..").getByText("Instagram", { exact: true })).toBeVisible();
+  await expect(page.getByText("instagram / paid / j10-test")).toBeVisible();
+  await expect(page.getByText("Maroc", { exact: true })).toBeVisible();
 });
 
 test("an admin edits a legal mention: the legal page shows it and the audit log records the change", async ({ page }) => {

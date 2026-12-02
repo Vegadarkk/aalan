@@ -78,7 +78,7 @@ function Delta({ now, before }: { now: number; before: number }) {
 
 function Kpi({ label, value, now, before, hint }: { label: string; value: string; now: number; before: number; hint?: string }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1 px-4 py-3 first:ps-0">
+    <div className="flex min-w-0 flex-col gap-1 py-3 pe-4 lg:px-4 lg:first:ps-0">
       <dt className="text-sm text-foreground-muted" title={hint}>
         {label}
       </dt>
@@ -121,7 +121,7 @@ function Chart({ points, bucketHint }: { points: SeriesPoint[]; bucketHint: stri
       </div>
       <div aria-hidden="true" className="flex gap-px text-[11px] text-foreground-muted sm:gap-0.5">
         {points.map((point, index) => (
-          <span key={point.key} className="min-w-0 flex-1 overflow-visible whitespace-nowrap">
+          <span key={point.key} className={cn("min-w-0 flex-1 overflow-visible whitespace-nowrap", index % (every * 2) !== 0 && "invisible sm:visible")}>
             {index % every === 0 ? point.label : ""}
           </span>
         ))}
@@ -186,19 +186,21 @@ function PeriodBar({ unit, label, prevQuery, nextQuery, from, to, today }: { uni
         ))}
       </nav>
       <div className="flex flex-wrap items-center gap-3">
-        <Link href={`/audience?${prevQuery}`} className={arrow} aria-label="Période précédente">
-          <ChevronLeft aria-hidden="true" className="size-4" />
-        </Link>
-        <p className="min-w-0 text-lg font-semibold first-letter:uppercase">{label}</p>
-        {nextQuery ? (
-          <Link href={`/audience?${nextQuery}`} className={arrow} aria-label="Période suivante">
-            <ChevronRight aria-hidden="true" className="size-4" />
+        <div className="flex w-full min-w-0 items-center gap-3 sm:w-auto">
+          <Link href={`/audience?${prevQuery}`} className={cn(arrow, "shrink-0")} aria-label="Période précédente">
+            <ChevronLeft aria-hidden="true" className="size-4" />
           </Link>
-        ) : (
-          <span className={cn(arrow, "pointer-events-none opacity-40")} aria-hidden="true">
-            <ChevronRight className="size-4" />
-          </span>
-        )}
+          <p className="min-w-0 flex-1 text-center text-lg font-semibold first-letter:uppercase sm:flex-none sm:text-start">{label}</p>
+          {nextQuery ? (
+            <Link href={`/audience?${nextQuery}`} className={cn(arrow, "shrink-0")} aria-label="Période suivante">
+              <ChevronRight aria-hidden="true" className="size-4" />
+            </Link>
+          ) : (
+            <span className={cn(arrow, "pointer-events-none shrink-0 opacity-40")} aria-hidden="true">
+              <ChevronRight className="size-4" />
+            </span>
+          )}
+        </div>
         <form method="get" action="/audience" className="flex flex-wrap items-end gap-2 sm:ms-auto">
           <input type="hidden" name="vue" value={unit} />
           {unit === "libre" ? (
@@ -238,7 +240,7 @@ export default async function AudiencePage({ searchParams }: { searchParams: Sea
   const pagesPerVisit = (t: typeof totals) => (t.visits > 0 ? t.pageviews / t.visits : 0);
   const bounce = (t: typeof totals) => (t.visits > 0 ? 1 - t.engaged / t.visits : 0);
   const { dims } = report.current;
-  const bucketHint = { hour: "Par heure (UTC, heure du Maroc)", day: "Par jour", week: "Par semaine", month: "Par mois" }[period.bucket];
+  const bucketHint = { hour: "Par heure (UTC)", day: "Par jour", week: "Par semaine", month: "Par mois" }[period.bucket];
   const measuredDays = period.days - report.emptyDays;
 
   return (
@@ -246,7 +248,7 @@ export default async function AudiencePage({ searchParams }: { searchParams: Sea
       <div>
         <h1 className="text-2xl font-semibold">Audience</h1>
         <p className="mt-1 max-w-prose text-sm text-foreground-muted">
-          Mesure sans cookie, comparée à la période précédente de même durée. Jours UTC (heure du Maroc). Robots, sondes et tests de charge exclus. Calculé le {formatDateTime(report.generatedAt)}.
+          Mesure sans cookie, comparée à la période précédente de même durée. Jours et heures UTC. Robots, sondes et tests de charge exclus. Calculé le {formatDateTime(report.generatedAt)}.
         </p>
       </div>
 
@@ -291,7 +293,7 @@ export default async function AudiencePage({ searchParams }: { searchParams: Sea
                 <tr className="border-t border-border">
                   <th scope="row" className="py-2.5 text-start font-normal">Inscriptions à la liste d&apos;ouverture (formulaire envoyé)</th>
                   <td className="py-2.5 text-end tabular-nums">{number.format(report.current.events.optin)}</td>
-                  <td className="py-2.5 text-end text-xs text-foreground-muted">mesuré</td>
+                  <td className="py-2.5 text-end text-xs text-foreground-muted">—</td>
                   <td className="py-2.5 ps-4 text-foreground-muted">{topSources(report.current.eventSources.optin)}</td>
                 </tr>
                 {FUNNEL.map((step) => (

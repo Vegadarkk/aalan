@@ -4,6 +4,27 @@
 // and device / browser / OS families. The IP and the full user agent never leave the request.
 
 export const OTHER = "(autres)";
+
+/** Query parameters that say where a visit comes from (campaign tags, ad click ids). */
+export const ATTRIBUTION_PARAMS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid", "gclid", "gbraid", "wbraid", "ttclid"] as const;
+/** Fragment that carries them across the proxy's query-stripping redirect: `#aud=<query>`. */
+export const ATTRIBUTION_FRAGMENT = "aud=";
+
+/**
+ * The attribution part of a query string, for the fragment of a redirect that drops the query
+ * (ISR pages, src/proxy.ts): the fragment never reaches a server or the edge cache, and the
+ * audience beacon reads it then removes it. Null when the query carries none.
+ */
+export function attributionFragment(search: string): string | null {
+  const params = new URLSearchParams(search);
+  const kept = new URLSearchParams();
+  for (const name of ATTRIBUTION_PARAMS) {
+    const value = params.get(name);
+    if (value) kept.set(name, value.slice(0, 100));
+  }
+  const query = kept.toString();
+  return query === "" ? null : `${ATTRIBUTION_FRAGMENT}${encodeURIComponent(query)}`;
+}
 export const DIRECT = "direct";
 
 const PATH_MAX = 120;

@@ -84,6 +84,12 @@ describe("processInbound", () => {
     expect(await run([message("333333", "212700000000")])).toMatchObject({ verified: 0, ignored: 1 });
   });
 
+  it("verifies a mobile of another country (owner, 2 Dec 2026: Moroccans abroad)", async () => {
+    await pending("alice", "555555", "+33612345678");
+    expect(await run([message("555555", "33612345678")])).toMatchObject({ verified: 1, ignored: 0, failed: 0 });
+    expect(mocks.claim).toHaveBeenCalledWith("alice", "+33612345678");
+  });
+
   it("transfers a number verified elsewhere: audit entry and removal mail for the previous holder", async () => {
     await pending("bob", "222222");
     mocks.claim.mockImplementationOnce(async () => ({ previousUid: "alice" }));

@@ -73,6 +73,6 @@ describe("verification messages", () => {
   it("keeps the example numbers of the Arabic hint left to right", () => {
     const hint = ar.Auth.verifications.phoneHint;
     expect(hint).toContain(`${LRI}06 12 34 56 78${PDI}`);
-    expect(hint).toContain(`${LRI}+212 6 12 34 56 78${PDI}`);
+    expect(hint).toContain(`${LRI}+33 6 12 34 56 78${PDI}`);
   });
 });

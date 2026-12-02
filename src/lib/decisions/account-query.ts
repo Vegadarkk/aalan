@@ -19,14 +19,15 @@ const PUBLIC_ID = /^[a-hj-km-np-z2-9]{10}$/;
 const UID = /^[A-Za-z0-9_-]{20,128}$/;
 const PHONE_INPUT = /^\+?[\d\s().-]{9,20}$/;
 
-/** A typed Moroccan number (06…, 07…, 05…, +212…, 00212…) in E.164, or null. */
+/** A typed Moroccan number (06…, 07…, 05…, +212…, 00212…), or another country's in international form (+33…, 0033…), in E.164; or null. */
 export function phoneE164(input: string): string | null {
   if (!PHONE_INPUT.test(input)) return null;
   let digits = input.replace(/[^\d+]/g, "");
   if (digits.startsWith("00")) digits = `+${digits.slice(2)}`;
   if (/^0[5-7]\d{8}$/.test(digits)) digits = `+212${digits.slice(1)}`;
   if (/^212[5-7]\d{8}$/.test(digits)) digits = `+${digits}`;
-  return /^\+212[5-7]\d{8}$/.test(digits) ? digits : null;
+  if (/^\+212/.test(digits)) return /^\+212[5-7]\d{8}$/.test(digits) ? digits : null;
+  return /^\+[1-9]\d{6,14}$/.test(digits) ? digits : null;
 }
 
 /** The last path segment after `/{name}/` in a pasted URL or path, or null. */

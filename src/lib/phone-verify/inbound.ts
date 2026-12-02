@@ -2,7 +2,7 @@ import "server-only";
 import { claimLaunchPlace } from "@/lib/payments/launch-place";
 import { audit } from "@/lib/audit";
 import { captureServerException } from "@/lib/observability/capture";
-import { MOROCCAN_MOBILE_E164 } from "@/lib/phone/normalize";
+import { VERIFIED_PHONE_E164 } from "@/lib/phone/normalize";
 import { safeEqual } from "@/lib/security/hash";
 import { claimVerifiedPhone } from "./accounts";
 import { notifyPhoneChange } from "./notify";
@@ -45,7 +45,7 @@ export async function processInbound(items: readonly InboundMessage[], options: 
         continue;
       }
       const e164 = `+${item.from}`;
-      if (!item.code || !MOROCCAN_MOBILE_E164.test(e164)) {
+      if (!item.code || !VERIFIED_PHONE_E164.test(e164)) {
         summary.ignored += 1;
         continue;
       }

@@ -182,12 +182,13 @@ describe("POST /api/auth/phone/start", () => {
   it("validates the number: landline, invalid, foreign, malformed body", async () => {
     const m = await member();
     const codes: string[] = [];
-    for (const phone of ["0512345678", "123456789", "+33612345678", 12345]) {
+    for (const phone of ["0512345678", "123456789", "+33912345678", "+33 1 23 45 67 89", "+44 7700 900123", 12345]) {
       const response = await postStart(m, phone);
       expect(response.status).toBe(400);
       codes.push(((await response.json()) as { error: { code: string } }).error.code);
     }
-    expect(codes).toEqual(["phone_not_mobile", "phone_invalid", "phone_invalid", "invalid_body"]);
+    // A foreign VoIP or landline range is "not mobile"; an unassigned one is invalid.
+    expect(codes).toEqual(["phone_not_mobile", "phone_invalid", "phone_not_mobile", "phone_not_mobile", "phone_invalid", "invalid_body"]);
     // Nothing consumed the account quota.
     expect((await postStart(m, freshNumber().typed)).status).toBe(200);
   });

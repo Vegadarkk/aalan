@@ -103,6 +103,13 @@ describe("infra/cloudflare", () => {
     expect(validateEdge(read, targets)).toEqual(["access-apps.json: admin.aalan.ma must allow the Google login method only (§6)"]);
   });
 
+  it("refuses SameSite=Strict on the Access cookie (sign-in redirect loop)", () => {
+    const { apps } = readEdgeFile<{ apps: AccessApp[] }>("access-apps.json");
+    const strict = { apps: apps.map((app, index) => (index === 0 ? { ...app, same_site_cookie_attribute: "strict" } : app)) };
+    const read = <T,>(name: string): T => (name === "access-apps.json" ? strict : readEdgeFile(name)) as T;
+    expect(validateEdge(read, targets)).toEqual(["access-apps.json: admin.aalan.ma: SameSite=Strict loops the sign-in, use lax"]);
+  });
+
   it("lets only the staging webhook path bypass Access", () => {
     const { apps } = readEdgeFile<{ apps: AccessApp[] }>("access-apps.json");
     const bypass = { name: "Open", decision: "bypass", include: [{ everyone: {} }] };

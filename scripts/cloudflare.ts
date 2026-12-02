@@ -94,6 +94,8 @@ export interface AccessApp {
   domain: string;
   type: string;
   session_duration: string;
+  /** Lax: Strict drops CF_Authorization on the redirect back from the login page (redirect loop). */
+  same_site_cookie_attribute?: "lax" | "none";
   allowed_idps?: string[];
   auto_redirect_to_identity?: boolean;
   /** Single-header service token authentication (the security scan and the load test). */
@@ -213,6 +215,8 @@ export function validateEdge(read: <T>(name: string) => T = readEdgeFile, target
     const bypass = app.policies.some((policy) => policy.decision === "bypass");
     const uris = appUris(app);
     if (app.destinations !== undefined && app.destinations[0]?.uri !== app.domain) errors.push(`access-apps.json: ${app.domain}: the first destination must be the domain`);
+    // Cloudflare: SameSite=Strict can cause ERR_TOO_MANY_REDIRECTS (admin.aalan.ma, 2 Dec 2026).
+    if ((app.same_site_cookie_attribute as string | undefined) === "strict") errors.push(`access-apps.json: ${app.domain}: SameSite=Strict loops the sign-in, use lax`);
     if (uris.includes(bypassPath)) {
       if (app.policies.length !== 1 || !bypass) errors.push(`access-apps.json: ${app.domain} must have a single bypass policy`);
       for (const uri of uris) if (!bypassPaths.includes(uri)) errors.push(`access-apps.json: ${uri}: only ${bypassPaths.join(" and ")} may bypass Access`);

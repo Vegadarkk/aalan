@@ -306,6 +306,15 @@ export function PendingCode({
         </Button>
       </div>
       <div className="flex flex-col gap-3">
+        {/* Where the message goes, as large as the code (owner, 2 Dec 2026: the small line was missed),
+            with a short gold pulse to draw the eye: three beats, under 5 s (WCAG 2.2.2), none under reduced motion (globals.css). */}
+        <div className="wa-number flex flex-col items-center gap-1 rounded-lg border-2 border-gold-400 bg-surface px-4 py-4 text-center">
+          <span className="text-sm font-medium text-foreground-muted">{t("aalanNumber")}</span>
+          <p dir="ltr" className="flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1">
+            <span className="text-2xl font-bold text-structure dark:text-gold-300">Aalan</span>
+            <span className="whitespace-nowrap text-2xl font-bold tabular-nums text-primary sm:text-3xl">{displayMoroccanPhone(`+${state.number.replace(/^\+/, "")}`)}</span>
+          </p>
+        </div>
         {/* Brand green, token-based; the speech-bubble glyph carries the WhatsApp identity. */}
         <Button asChild size="lg" variant="structure" className="w-full">
           <a href={state.waLink} target="_blank" rel="noopener noreferrer">
@@ -313,12 +322,6 @@ export function PendingCode({
             {t("openWhatsApp")}
           </a>
         </Button>
-        <p className="text-center text-sm text-foreground-muted">
-          {t("aalanNumber")}{" "}
-          <span dir="ltr" className="whitespace-nowrap font-medium text-foreground">
-            {displayMoroccanPhone(`+${state.number.replace(/^\+/, "")}`)}
-          </span>
-        </p>
       </div>
       <div className="flex flex-col gap-2 border-t border-border pt-4 text-sm text-foreground-muted sm:flex-row sm:items-center sm:justify-between">
         {/* The only live region: one line, which changes once (waiting -> paused). */}

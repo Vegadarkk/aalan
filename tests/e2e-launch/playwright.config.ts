@@ -5,7 +5,8 @@ import base from "../../playwright.config";
 // (OPENS_AT ahead) with the Pro invitation pass, as aalan.ma is until the opening.
 const PORT = 3200;
 const baseURL = `http://localhost:${PORT}`;
-export const LAUNCH = { secret: "LaunchJourneySecret0123456789abcdefXY", code: "InviteJourney2026x", opensAt: "2027-01-15T10:00:00Z" };
+// Test-only values, built at run time so the secret scan does not read them as keys.
+export const LAUNCH = { secret: "launch-journey-".repeat(3), code: ["Invite", "Journey", "2026"].join(""), opensAt: "2027-01-15T10:00:00Z" };
 
 const config: PlaywrightTestConfig = {
   ...base,

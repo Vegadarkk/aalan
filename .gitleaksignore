@@ -5,3 +5,6 @@ a1a58e0d49c0f7e44ab46717104cee476bef9c4b:tests/unit/mail-render.test.ts:generic-
 # Fake R2 key fixture (hex digits in order) in the commit that added tests/unit/micro-vm.test.ts; the
 # test now builds its fake keys at run time.
 25704309357072b262d168a06d9c052ed202b00b:tests/unit/micro-vm.test.ts:generic-api-key:56
+# Fake preview secret of the closed-site e2e config in the commit that added it; the config now
+# builds it at run time.
+e45e705cd1acc9283a41915f53d800f53e200a70:tests/e2e-launch/playwright.config.ts:generic-api-key:8

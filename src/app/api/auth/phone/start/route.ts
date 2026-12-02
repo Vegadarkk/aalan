@@ -5,7 +5,7 @@ import { getUserPrivate } from "@/lib/db/repositories/users";
 import { HttpError, unavailable } from "@/lib/http/errors";
 import { readJson } from "@/lib/http/json";
 import { apiRoute, json } from "@/lib/http/route";
-import { normalizeMoroccanMobile } from "@/lib/phone/normalize";
+import { normalizeAccountMobile } from "@/lib/phone/normalize";
 import { isPhoneVerificationConfigured, phoneVerifier } from "@/lib/phone-verify";
 import { requestIdentity } from "@/lib/rate-limit/keys";
 import { enforceLimit } from "@/lib/rate-limit/limiter";
@@ -21,7 +21,7 @@ export const dynamic = "force-dynamic";
 export const POST = apiRoute(async (request) => {
   const { user } = await requireUser(request, { mutation: true });
   const body = await readJson(request, phoneStartSchema);
-  const { e164 } = normalizeMoroccanMobile(body.phone);
+  const { e164 } = normalizeAccountMobile(body.phone);
   if (!isPhoneVerificationConfigured()) throw unavailable("phone verification is not configured");
   const identity = requestIdentity(request.headers);
   await enforceLimit("phone.uid", user.uid);

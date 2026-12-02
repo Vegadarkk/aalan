@@ -15,7 +15,9 @@ describe("account search query", () => {
     }
     expect(phoneE164("0712-345678")).toBe("+212712345678");
     expect(phoneE164("12345")).toBeNull();
-    expect(accountLookups("0033 6 12 34 56 78")).toEqual([]);
+    // Another country's number, in international form (owner, 2 Dec 2026: Moroccans abroad).
+    expect(accountLookups("0033 6 12 34 56 78")).toEqual([{ kind: "phone", e164: "+33612345678" }]);
+    expect(phoneE164("+212 5 12")).toBeNull();
   });
 
   it("reads profile, listing and account links", () => {

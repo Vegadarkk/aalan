@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { HttpError } from "@/lib/http/errors";
-import { displayPhone, MOBILE_E164, MOROCCAN_MOBILE_E164, normalizeMobile, normalizeMoroccanMobile } from "@/lib/phone/normalize";
+import { displayPhone, MOBILE_E164, MOROCCAN_MOBILE_E164, normalizeAccountMobile, normalizeMobile, normalizeMoroccanMobile, VERIFIED_PHONE_E164 } from "@/lib/phone/normalize";
 
 function codeOf(input: string): string {
   try {
@@ -50,6 +50,41 @@ describe("normalizeMoroccanMobile", () => {
   });
 });
 
+describe("normalizeAccountMobile (owner, 2 Dec 2026: Moroccans abroad)", () => {
+  const codeOfAccount = (input: string): string => {
+    try {
+      normalizeAccountMobile(input);
+    } catch (error) {
+      if (error instanceof HttpError) return `${error.status} ${error.code}`;
+      throw error;
+    }
+    return "accepted";
+  };
+
+  it.each([
+    ["06 12 34 56 78", "+212612345678", "06 12 34 56 78"],
+    ["+212 7 12 34 56 78", "+212712345678", "07 12 34 56 78"],
+    ["+33 6 12 34 56 78", "+33612345678", "+33 6 12 34 56 78"],
+    ["0033 7 56 78 90 12", "+33756789012", "+33 7 56 78 90 12"],
+    ["+32 470 12 34 56", "+32470123456", "+32 470 12 34 56"],
+    ["+1 415 555 2671", "+14155552671", "+1 415 555 2671"],
+  ])("accepts %s", (input, e164, national) => {
+    expect(normalizeAccountMobile(input)).toEqual({ e164, national });
+    expect(VERIFIED_PHONE_E164.test(e164)).toBe(true);
+  });
+
+  it("keeps a national 0… number Moroccan and refuses foreign non-mobile ranges", () => {
+    expect(codeOfAccount("0612345678")).toBe("accepted");
+    expect(codeOfAccount("0512345678")).toBe("400 phone_not_mobile");
+    // France: 09 is VoIP, 01 a landline.
+    expect(codeOfAccount("+33 9 12 34 56 78")).toBe("400 phone_not_mobile");
+    expect(codeOfAccount("+33 1 23 45 67 89")).toBe("400 phone_not_mobile");
+    expect(codeOfAccount("+44 7700 900123")).toBe("400 phone_invalid");
+    expect(codeOfAccount("+33 6 12 34 56 78; drop")).toBe("400 phone_invalid");
+    expect(codeOfAccount("+")).toBe("400 phone_invalid");
+  });
+});
+
 describe("displayPhone", () => {
   it("formats a Moroccan E.164 number nationally", () => {
     expect(displayPhone("+212612345678")).toBe("06 12 34 56 78");
@@ -60,8 +95,9 @@ describe("displayPhone", () => {
     expect(displayPhone("+33612345678")).toBe("+33 6 12 34 56 78");
   });
 
-  it("returns other values unchanged", () => {
-    expect(displayPhone("+15551234567")).toBe("+15551234567");
+  it("shows another country's number in its international form, other values unchanged", () => {
+    expect(displayPhone("+14155552671")).toBe("+1 415 555 2671");
+    expect(displayPhone("not a number")).toBe("not a number");
     expect(displayPhone("")).toBe("");
   });
 });

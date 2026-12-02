@@ -123,7 +123,7 @@ export const userPrivateSchema = z
     /** HMAC of the normalized e-mail (Gmail dots, +tag): limits and duplicates. */
     emailNormHash: z.string().min(16).max(64),
     /** Moroccan (05 to 07, older records), or an EU carrier's mobile verified by a moderator's call (carriers space). */
-    phoneE164: z.string().regex(/^\+212[5-7]\d{8}$|^\+(?:33|32|31|34|39|49|351)\d{6,12}$/).optional(),
+    phoneE164: z.string().regex(/^\+[1-9]\d{6,14}$/).optional(),
     phoneVerifiedAt: ts.optional(),
     legalName: z.string().max(120).optional(),
     consents: z

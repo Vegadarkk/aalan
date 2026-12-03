@@ -94,7 +94,7 @@ import { sendMail } from "@/lib/mail";
 import { setClaims } from "@/lib/firebase/claims";
 import { createSessionForUid } from "@/lib/firebase/session";
 import { expireShopCheckouts } from "@/lib/payments/plans";
-import { postStripeReceipt } from "@/lib/payments/revenuecat-api";
+import { postStripeReceipt, RevenueCatApiError } from "@/lib/payments/revenuecat-api";
 import { expectedSignature } from "@/lib/payments/revenuecat-webhook";
 import type { ProProfileDoc } from "@/lib/pro/profile-schema";
 import { resetRateLimiters } from "@/lib/rate-limit/limiter";
@@ -409,6 +409,20 @@ describe("subscription sync", () => {
     await rcDeliver("RENEWAL", appUserId);
     expect(await getWallet(accountId)).toMatchObject({ planCredits: DEFAULT_PRICING.plans.essentiel.credits });
     expect((await ledgerRef(accountId, `grant_sub_rc_1_essentiel_${now.getTime()}`).get()).exists).toBe(true);
+  });
+
+  it("syncs a renewal whose receipt RevenueCat refuses, as it did on a draft renewal invoice", async () => {
+    const owner = await member();
+    const proId = await shop(owner);
+    const accountId = `pro_${proId}`;
+    const appUserId = await appUserOf(owner, proId, "essentiel");
+    store.subscriptions = [rcSubscription({ entitlements: ["essentiel"] })];
+    vi.mocked(postStripeReceipt).mockRejectedValueOnce(new RevenueCatApiError(400, false, "RevenueCat receipts answered 400"));
+
+    const updated = await stripeDeliver("customer.subscription.updated", { id: "sub_Stripe1", object: "subscription", customer: `cus_${proId}`, metadata: { app_user_id: appUserId, accountId } });
+    expect(updated.status).toBe(200);
+    expect(postStripeReceipt).toHaveBeenCalledWith(appUserId, "sub_Stripe1");
+    expect(await getProProfile(proId)).toMatchObject({ lifecycle: "active", plan: "essentiel", planSource: "subscription" });
   });
 
   it("puts the shop in grace on a failed payment, downgrades it at expiry and pauses then resumes its listings", async () => {

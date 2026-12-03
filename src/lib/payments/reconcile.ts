@@ -13,7 +13,7 @@ import type { BillingEventDoc, OrderDoc } from "@/lib/db/schemas";
 import { serverEnv } from "@/lib/env";
 import { logger } from "@/lib/logging/logger";
 import { expectedEnvironment } from "./billing-common";
-import { isRevenueCatApiConfigured, listCustomerPurchases, postStripeReceipt, productStoreIdentifier, type RevenueCatPurchase } from "./revenuecat-api";
+import { isRevenueCatApiConfigured, listCustomerPurchases, postStripeReceipt, productStoreIdentifier, RevenueCatApiError, type RevenueCatPurchase } from "./revenuecat-api";
 import { processBillingEvent, type ProcessOutcome } from "./revenuecat-events";
 import { isStripeConfigured, stripeRequest } from "./stripe-api";
 import { processStripeEvent, receiveStripeEvent, STRIPE_EVENT_TYPES, type StripeReceiveOutcome } from "./stripe-events";
@@ -141,7 +141,10 @@ async function checkStripeSubscriptions(run: ReconcileRun, now: Date, deps: Reco
         }
         const local = await getSubscription(account.id);
         if (local && local.status !== "expired") continue;
-        if (serverEnv().REVENUECAT_STRIPE_PUBLIC_KEY) await postStripeReceipt(account.rcAppUserId, subscription.id);
+        if (serverEnv().REVENUECAT_STRIPE_PUBLIC_KEY) await postStripeReceipt(account.rcAppUserId, subscription.id).catch((error: unknown) => {
+          // A refused receipt (4xx) leaves RevenueCat's own tracking: the sync below says whether it has the plan.
+          if (!(error instanceof RevenueCatApiError) || error.retryable) throw error;
+        });
         if ((await syncShopSubscription(account.id)) === "updated") run.subscriptions += 1;
         else problem(run, `Abonnement Stripe ${subscription.id} (${subscription.status}) : RevenueCat ne donne encore aucune offre à ${account.id}.`);
       } catch (error) {

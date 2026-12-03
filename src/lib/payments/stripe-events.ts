@@ -184,8 +184,11 @@ async function apply(event: BillingEventDoc, deps: StripeProcessDeps): Promise<S
       try {
         await (deps.postReceipt ?? postStripeReceipt)(account.rcAppUserId, event.subscriptionId);
       } catch (error) {
-        if (error instanceof RevenueCatApiError && !error.retryable) throw new UnrecoverableError(error.message);
-        throw new BillingRetryError((error as Error).message);
+        if (!(error instanceof RevenueCatApiError) || error.retryable) throw new BillingRetryError((error as Error).message);
+        // RevenueCat refuses the receipt of a subscription it already tracks while its renewal invoice
+        // is still a draft (7103 "The receipt is not valid", staging renewal of 3 Dec 2026). Its own
+        // Stripe notifications keep the subscription: the sync below reads it, the night repairs the rest.
+        logger.warn({ eventId: event.eventId, type: event.type, status: error.status }, "revenuecat refused the stripe receipt: synced from its own tracking");
       }
     } else {
       // RevenueCat's own Stripe notifications still track it (metadata app_user_id), later.

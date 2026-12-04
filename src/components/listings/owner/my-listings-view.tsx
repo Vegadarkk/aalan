@@ -6,6 +6,7 @@ import { useLocale } from "next-intl";
 import { toast } from "sonner";
 import { FormMessage, useApiErrorMessage } from "@/components/auth/form-message";
 import { EmptyState } from "@/components/feedback/empty-state";
+import { ErrorBanner } from "@/components/feedback/error-banner";
 import { stashBlockers } from "@/lib/listings/client/blocker-storage";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -82,7 +83,8 @@ function summaryAfter(summary: OwnerListingSummary, listing: OwnerListing): Owne
   };
 }
 
-export function MyListingsView() {
+/** `opening`: the opening date, formatted, while the site is still closed (listings hidden until then). */
+export function MyListingsView({ opening }: { opening?: string } = {}) {
   const t = useNumbersTranslations("MyListings");
   const locale = useLocale() as Locale;
   const rtl = isRtl(locale);
@@ -306,6 +308,12 @@ export function MyListingsView() {
           <Link href={newListing}>{t("post")}</Link>
         </Button>
       </header>
+
+      {opening ? (
+        <ErrorBanner tone="info" title={t("beforeOpeningTitle")} className="max-sm:p-3">
+          {t("beforeOpeningBody", { date: opening })}
+        </ErrorBanner>
+      ) : null}
 
       <div
         ref={tablist}

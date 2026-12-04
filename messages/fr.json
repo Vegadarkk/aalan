@@ -918,7 +918,7 @@
       "noPlanBody": "Votre boutique est vérifiée, mais sans offre active elle ne peut pas publier d'annonce. Choisissez une offre, puis revenez déposer votre annonce : rien ne sera perdu.",
       "noPlanClosed": "Votre boutique est vérifiée, mais elle n'a pas d'offre active. Les abonnements ouvriront prochainement : vous pourrez alors en choisir une et publier.",
       "soonTitle": "Le dépôt d'annonces ouvre bientôt",
-      "soonBody": "Votre compte est prêt. Les particuliers pourront déposer leurs annonces dès l'ouverture d'Aalan, le {date} (heure du Maroc). Vous pouvez déjà préparer vos photos et votre description.",
+      "soonBody": "Votre compte est prêt. Les particuliers pourront déposer leurs annonces dès l'ouverture d'Aalan, le {date} (heure du Maroc). En attendant, préparez vos photos et votre texte de votre côté.",
       "soonProTitle": "Vous êtes un professionnel ?",
       "soonProBody": "Une boutique validée peut publier dès maintenant : ses annonces seront visibles dès l'ouverture. Faites votre demande dans l'Espace Pro.",
       "soonHome": "Retour à l'accueil",
@@ -2978,6 +2978,8 @@
   "MyListings": {
     "title": "Mes annonces",
     "lead": "Vos brouillons, vos annonces en ligne et celles qui sont terminées.",
+    "beforeOpeningTitle": "Visibles dès l'ouverture d'Aalan",
+    "beforeOpeningBody": "Vos annonces « En ligne » sont prêtes : elles seront visibles par tous dès le {date} (heure du Maroc). D'ici là, vous pouvez les modifier.",
     "tabsLabel": "Filtrer mes annonces",
     "tabs": {
       "drafts": "Brouillons",

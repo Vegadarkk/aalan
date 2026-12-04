@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { getApps, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
-import { stubGoogleScript } from "./gsi-stub";
+import { googleStubReady, stubGoogleScript } from "./gsi-stub";
 import { actOnAuthForm } from "./helpers";
 
 // Account flows against the production build and the Firebase emulators (npm run test:e2e).
@@ -385,6 +385,7 @@ test.describe("account", () => {
     const gisNonce = () => page.evaluate(() => (window as unknown as { __gsi?: { nonce?: string } }).__gsi?.nonce ?? "");
     await page.goto("/fr/connexion");
     await actOnAuthForm(page);
+    await googleStubReady(page);
     const [post] = await Promise.all([page.waitForResponse((candidate) => candidate.url().includes("/api/auth/google")), stubButton.click()]);
     // The fake token is refused server side (no Google signature): the form says so, and the page
     // stays. Next's empty route announcer is an alert too: the message is the alert with text.
@@ -398,12 +399,12 @@ test.describe("account", () => {
     expect(nonce).toMatch(/^[A-Za-z0-9_-]{43}$/);
     await page.goto("/fr/inscription");
     await actOnAuthForm(page);
-    await expect(stubButton).toBeVisible();
+    await googleStubReady(page);
     expect(await gisNonce()).toBe(nonce);
     await page.context().clearCookies();
     await page.goto("/fr/connexion");
     await actOnAuthForm(page);
-    await expect(stubButton).toBeVisible();
+    await googleStubReady(page);
     const fresh = await gisNonce();
     expect(fresh).toMatch(/^[A-Za-z0-9_-]{43}$/);
     expect(fresh).not.toBe(nonce);

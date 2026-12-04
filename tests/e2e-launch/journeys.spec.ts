@@ -243,6 +243,9 @@ test.describe("before the opening, with the invitation", () => {
     await expect(page.getByRole("link", { name: "Voir l'annonce" })).toHaveCount(0);
     await shot(page, "pro-15-publiee");
     await page.goto("/fr/mes-annonces");
+    // "En ligne" before the opening: the page says when the listings become visible.
+    await expect(page.getByText("Visibles dès l'ouverture d'Aalan")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(/heure du Maroc/)).toBeVisible();
     await page.waitForTimeout(2000);
     await shot(page, "pro-16-mes-annonces");
     expect(problems.filter((line) => !/\/api\/messages\/(?:stream|unread)/.test(line))).toEqual([]);

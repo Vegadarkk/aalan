@@ -1,7 +1,7 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { launchPlacesOpen } from "@/config/pricing";
 import { alert } from "@/lib/alert";
-import { getPricing } from "@/lib/config/runtime";
+import { currentLaunchOffer } from "@/lib/payments/launch-offer-now";
 import { serverEnv } from "@/lib/env";
 import { isFirestoreConfigured } from "@/lib/firebase/admin";
 import { parseOpensAt } from "@/lib/launch/gate";
@@ -72,7 +72,7 @@ async function deliverWithRetries(mail: TemplateMail): Promise<DeliverOutcome> {
 
 /** The launch places as configured now, or null when none is given (the offer is off or over). */
 async function placesNow(now: Date): Promise<TemplateData["newsletterCampaign"]["places"]> {
-  const { launchOffer: offer } = await getPricing();
+  const offer = await currentLaunchOffer();
   if (!launchPlacesOpen(offer, now)) return null;
   return {
     seats: offer.seats,

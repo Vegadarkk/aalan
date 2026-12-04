@@ -1,4 +1,4 @@
-import { createHmac, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { expect, test as base, type APIRequestContext, type Browser, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { getAuth } from "firebase-admin/auth";
@@ -28,7 +28,6 @@ const SHOTS = "test-results/e2e-launch/shots";
 const PASSWORD = ["Porte", "Tanger", "2026!"].join("-");
 const STAFF_PASSWORD = ["Porte", "Ouverte", "2026"].join("-");
 const STAFF_EMAIL = "moderator.launch.e2e@aalan.test";
-const WHATSAPP = { appSecret: "e2e-whatsapp-app-secret", phoneNumberId: "100000000000001", displayNumber: "212600000000" };
 const admin = "http://admin.localhost:3200";
 const run = () => `${Date.now().toString(36)}${randomBytes(2).toString("hex")}`;
 const MINIMAL_PDF = Buffer.from("%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [] /Count 0 >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n");
@@ -55,13 +54,6 @@ async function waitForTurnstile(page: Page): Promise<void> {
   if ((await widget.count()) > 0) await expect(widget.first()).toHaveAttribute("data-turnstile", "ready", { timeout: 20_000 });
 }
 
-function signedInbound(from: string, body: string): { raw: string; signature: string } {
-  const raw = JSON.stringify({
-    object: "whatsapp_business_account",
-    entry: [{ id: "WABA", changes: [{ field: "messages", value: { messaging_product: "whatsapp", metadata: { display_phone_number: WHATSAPP.displayNumber, phone_number_id: WHATSAPP.phoneNumberId }, contacts: [{ profile: { name: "Test" }, wa_id: from }], messages: [{ from, id: `wamid.launch.${run()}`, timestamp: String(Math.floor(Date.now() / 1000)), type: "text", text: { body } }] } }] }],
-  });
-  return { raw, signature: `sha256=${createHmac("sha256", WHATSAPP.appSecret).update(raw).digest("hex")}` };
-}
 
 /** Invitation link, then the sign-up form, as an invited person does it. */
 async function signUp(page: Page, email: string, name: string, prefix: string): Promise<void> {
@@ -79,25 +71,12 @@ async function signUp(page: Page, email: string, name: string, prefix: string): 
   await shot(page, `${prefix}-02-boite-mail`);
 }
 
-/** WhatsApp check of a fresh number from /fr/verifications (Meta's signed webhook played by the test). */
-async function verifyPhone(page: Page, request: APIRequestContext, prefix: string, international = false): Promise<void> {
-  const digits = `${Date.now() % 100_000_000}`.padStart(8, "0");
-  const typed = international ? `+33 6 ${digits.slice(0, 2)} ${digits.slice(2, 4)} ${digits.slice(4, 6)} ${digits.slice(6, 8)}` : `061${digits.slice(1)}`;
-  const from = international ? `336${digits}` : `21261${digits.slice(1)}`;
+/** The phone check is parked for the opening (owner, 4 Dec 2026): said up front, no form, no dead end. */
+async function phoneCheckParked(page: Page, prefix: string): Promise<void> {
   await page.goto("/fr/verifications");
-  await expect(page.getByRole("heading", { level: 1, name: "Vérifier mon numéro" })).toBeVisible({ timeout: 15_000 });
-  await shot(page, `${prefix}-verif-1-saisie`);
-  await page.getByLabel("Numéro de mobile").fill(typed);
-  const started = page.waitForResponse((response) => response.url().endsWith("/api/auth/phone/start") && response.request().method() === "POST");
-  await page.getByRole("button", { name: "Obtenir mon code" }).click();
-  const answer = (await (await started).json()) as { status: string; code: string };
-  expect(answer.status).toBe("pending");
-  await expect(page.getByText(answer.code, { exact: true })).toBeVisible();
-  await shot(page, `${prefix}-verif-2-code`);
-  const hit = signedInbound(from, `AALAN ${answer.code}`);
-  expect((await request.post("/api/webhooks/whatsapp", { data: hit.raw, headers: { "content-type": "application/json", "x-hub-signature-256": hit.signature } })).status()).toBe(200);
-  await expect(page.getByRole("heading", { name: "Numéro vérifié" })).toBeVisible({ timeout: 20_000 });
-  await shot(page, `${prefix}-verif-3-ok`);
+  await expect(page.getByText("La vérification du numéro par WhatsApp n'est pas encore ouverte.", { exact: false })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("button", { name: "Obtenir mon code" })).toHaveCount(0);
+  await shot(page, `${prefix}-verif-fermee`);
 }
 
 async function seedStaff(): Promise<void> {
@@ -125,6 +104,10 @@ async function validateShop(browser: Browser, shopName: string): Promise<void> {
   await page.goto(`${admin}/pros`);
   await page.getByRole("link", { name: new RegExp(shopName) }).click();
   await shot(page, "pro-07-admin-dossier");
+  // The review call (no WhatsApp check before the opening): reached, number confirmed.
+  await page.getByRole("radio", { name: /Joint, numéro confirmé/ }).check();
+  await page.getByRole("button", { name: "Enregistrer l’appel" }).click();
+  await expect(page.getByRole("button", { name: "Valider la boutique" })).toBeEnabled({ timeout: 15_000 });
   await page.getByLabel("Registre consulté").selectOption("ompic");
   await page.getByRole("button", { name: "Valider la boutique" }).click();
   await expect(page).toHaveURL(`${admin}/pros`, { timeout: 15_000 });
@@ -134,7 +117,7 @@ async function validateShop(browser: Browser, shopName: string): Promise<void> {
 test.describe("before the opening, with the invitation", () => {
   test.setTimeout(300_000);
 
-  test("standard: sign-up, link opened on another device, French mobile checked, then Vendre", async ({ page, request, browser }) => {
+  test("standard: sign-up, link opened on another device, validated by e-mail alone, then Vendre", async ({ page, request, browser }) => {
     const problems = watch(page);
     const email = `std-${run()}@aalan.test`;
     await signUp(page, email, "Samira Test", "std");
@@ -156,7 +139,11 @@ test.describe("before the opening, with the invitation", () => {
     // The pass came back with the link: the next pages open in that browser too.
     expect((await phone.cookies()).some((cookie) => cookie.name === "__Host-preview")).toBe(true);
 
-    await verifyPhone(other, request, "std", true);
+    // Validated by e-mail alone: the settings show no phone call to action, the check says it is parked.
+    await other.goto("/fr/parametres");
+    await expect(other.getByRole("link", { name: "Vérifier mon numéro" })).toHaveCount(0);
+    await shot(other, "std-05a-parametres");
+    await phoneCheckParked(other, "std");
 
     // Vendre before the opening: the opening date and the Pro way in, before any category pick.
     await other.getByRole("link", { name: /^Vendre/ }).click();
@@ -170,7 +157,7 @@ test.describe("before the opening, with the invitation", () => {
     expect([...problems, ...otherProblems].filter((line) => !/\/api\/messages\/(?:stream|unread)/.test(line))).toEqual([]);
   });
 
-  test("Pro: sign-up, same device, WhatsApp check from the Pro page, application, validation, shop, first listing", async ({ page, request, browser }) => {
+  test("Pro: sign-up, same device, application with the number to call, call and validation, shop, first listing", async ({ page, request, browser }) => {
     await seedStaff();
     const problems = watch(page);
     const id = run();
@@ -186,11 +173,9 @@ test.describe("before the opening, with the invitation", () => {
     await expect(page.getByRole("heading", { name: "Ouvrir une boutique Pro sur Aalan" })).toBeVisible({ timeout: 15_000 });
     await shot(page, "pro-04-espace-pro");
 
-    // The WhatsApp link of the Pro page, then back to the application.
-    await page.getByRole("link", { name: /le vérifier dès maintenant par WhatsApp/ }).click();
-    await expect(page).toHaveURL(/\/fr\/verifications/);
-    await verifyPhone(page, request, "pro");
-    await page.goto("/fr/pro");
+    // No WhatsApp for the opening: the number is checked by the review call, never a blocker.
+    await expect(page.getByText("Votre numéro de mobile sera vérifié par un appel de notre équipe pendant l'examen de la demande.")).toBeVisible();
+    await expect(page.getByRole("link", { name: /par WhatsApp/ })).toHaveCount(0);
     await expect(page.getByText("Votre compte remplit les conditions pour demander un compte Pro.")).toBeVisible({ timeout: 15_000 });
 
     await page.getByRole("radio", { name: /^Boutique/ }).check();
@@ -202,6 +187,7 @@ test.describe("before the opening, with the invitation", () => {
     await page.getByRole("textbox", { name: "ICE", exact: true }).fill(`0012345670${String(Date.now() % 100_000).padStart(5, "0")}`);
     const ae = page.getByLabel(/auto-entrepreneur/i).and(page.getByRole("textbox"));
     await ae.first().fill("AE12345");
+    await page.getByLabel("Numéro de mobile").fill("06 12 34 56 78");
     await page.locator('input[type="file"]').setInputFiles({ name: "carte-ae.pdf", mimeType: "application/pdf", buffer: MINIMAL_PDF });
     await expect(page.getByText("Document reçu")).toBeVisible({ timeout: 15_000 });
     await page.getByRole("checkbox", { name: /Je certifie que ces informations sont exactes/ }).check();

@@ -15,7 +15,7 @@ import { renderTemplate } from "@/lib/legal/template";
 import { legalScope } from "@/lib/legal/values";
 import { currentVersionNotes } from "@/lib/legal/versions";
 import { alternates } from "@/lib/i18n/metadata";
-import { isPhoneVerificationConfigured } from "@/lib/phone-verify/config";
+import { phoneVerificationOpen } from "@/lib/phone-verify/config";
 
 // The 12 legal pages (§7, phase 6 D11): Markdown sources in src/content/legal/{fr,ar}, filled from
 // config/legal and the live switches (WhatsApp, ads). ISR: config/legal and the flags are cached 5
@@ -49,7 +49,7 @@ export default async function LegalRoute({ params }: { params: Params }) {
   const [config, flags] = await Promise.all([getLegalConfig(), getFlags()]);
   const scope = legalScope(
     config,
-    { whatsapp: isPhoneVerificationConfigured(), ads: flags.adsMode !== "off", adsCmpEea: flags.adsCmpEea },
+    { whatsapp: phoneVerificationOpen(flags), ads: flags.adsMode !== "off", adsCmpEea: flags.adsCmpEea },
     LEGAL_VERSIONS[page.slug],
     language,
   );

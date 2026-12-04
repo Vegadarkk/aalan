@@ -11,6 +11,8 @@ export const LAUNCH = { secret: "launch-journey-".repeat(3), code: ["Invite", "J
 const config: PlaywrightTestConfig = {
   ...base,
   testDir: ".",
+  // No seeded flags: the phone check stays off, as in production for the opening.
+  globalSetup: undefined,
   outputDir: "../../test-results/e2e-launch",
   projects: [{ name: "desktop", use: { ...devices["Desktop Chrome"] } }],
   use: { ...base.use, baseURL, storageState: { cookies: [], origins: [{ origin: baseURL, localStorage: [{ name: "welcome", value: "seen" }, { name: "door", value: "opened" }, { name: "tours", value: '{"seen":[],"off":true}' }] }] } },

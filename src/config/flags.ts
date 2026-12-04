@@ -26,6 +26,13 @@ export const flagsConfigSchema = z
      * settings and its pages. Off = nothing of it is offered; an existing carrier's shop stays.
      */
     carriersEnabled: z.boolean(),
+    /**
+     * The phone check by WhatsApp (/verifications), when its credentials are set. Off for the opening
+     * (owner, 4 Dec 2026: "un contrôle de validation du compte sans WhatsApp pour le moment"): the
+     * account is validated by its e-mail, a Pro's phone by the review call, and the individuals'
+     * launch places no longer wait for a number (src/lib/phone-verify/config.ts).
+     */
+    phoneVerificationEnabled: z.boolean(),
   })
   .strict();
 export type FlagsConfig = z.infer<typeof flagsConfigSchema>;
@@ -37,6 +44,7 @@ export const DEFAULT_FLAGS: FlagsConfig = {
   adsMode: "off",
   adsCmpEea: false,
   carriersEnabled: false,
+  phoneVerificationEnabled: false,
 };
 
 /** Editing metadata an admin's write may carry next to the flags: ignored, never an error. */

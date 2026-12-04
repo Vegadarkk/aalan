@@ -14,7 +14,7 @@ import { archivedLegalSource } from "@/lib/legal/sources";
 import { renderTemplate } from "@/lib/legal/template";
 import { legalScope } from "@/lib/legal/values";
 import { archivedVersionNote } from "@/lib/legal/versions";
-import { isPhoneVerificationConfigured } from "@/lib/phone-verify/config";
+import { phoneVerificationOpen } from "@/lib/phone-verify/config";
 
 // Earlier versions of a legal page kept online (CGU §22.1 and §22.4, LEGAL_ARCHIVE): the text in
 // force for members until the new version applies to them, then the record of what applied when.
@@ -48,7 +48,7 @@ export default async function ArchivedLegalRoute({ params }: { params: Params })
   // Archived pages are all translated (only pages with an Arabic text are versioned after launch).
   const language = locale === "ar" ? "ar" : "fr";
   const [config, flags] = await Promise.all([getLegalConfig(), getFlags()]);
-  const scope = legalScope(config, { whatsapp: isPhoneVerificationConfigured(), ads: flags.adsMode !== "off", adsCmpEea: flags.adsCmpEea }, entry, language);
+  const scope = legalScope(config, { whatsapp: phoneVerificationOpen(flags), ads: flags.adsMode !== "off", adsCmpEea: flags.adsCmpEea }, entry, language);
   const { text } = renderTemplate(archivedLegalSource(page.slug, entry.version, language), scope, { isolate: language === "ar" });
   return (
     <LegalPage

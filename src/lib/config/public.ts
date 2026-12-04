@@ -3,7 +3,7 @@ import { DEFAULT_FLAGS, type FlagsConfig } from "@/config/flags";
 import { DEFAULT_PRICING, type PricingConfig } from "@/config/pricing";
 import { MAX_UPLOAD_BYTES } from "@/lib/contracts/media";
 import { serverEnv, type ServerEnv } from "@/lib/env";
-import { isPhoneVerificationConfigured } from "@/lib/phone-verify/config";
+import { phoneVerificationOpen } from "@/lib/phone-verify/config";
 import { mediaBaseUrl } from "@/lib/storage/keys";
 import type { PublicConfig } from "./public-types";
 
@@ -27,12 +27,12 @@ export function searchMapConfig(env: ServerEnv = serverEnv()): PublicConfig["map
 
 /**
  * The browser's configuration, built from the server environment at request time; the ad flags
- * come from config/flags (getFlags) and the photo limits from config/pricing (getPricing), the
+ * and the phone check come from config/flags (getFlags) and the photo limits from config/pricing (getPricing), the
  * defaults (ads off) when the caller has none.
  */
 export function publicConfig(
   env: ServerEnv = serverEnv(),
-  flags: Pick<FlagsConfig, "adsMode" | "adsCmpEea"> = DEFAULT_FLAGS,
+  flags: Pick<FlagsConfig, "adsMode" | "adsCmpEea" | "phoneVerificationEnabled"> = DEFAULT_FLAGS,
   pricing: Pick<PricingConfig, "individual" | "pro"> = DEFAULT_PRICING,
 ): PublicConfig {
   const firebase = env.FIREBASE_PROJECT_ID ? { projectId: env.FIREBASE_PROJECT_ID } : null;
@@ -47,7 +47,7 @@ export function publicConfig(
     mediaBaseUrl: mediaBaseUrl(env),
     upload: uploadLimits(pricing),
     map: searchMapConfig(env),
-    phoneVerification: isPhoneVerificationConfigured(env),
+    phoneVerification: phoneVerificationOpen(flags, env),
     ads: {
       mode: flags.adsMode,
       cmpEea: flags.adsCmpEea,

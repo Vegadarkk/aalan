@@ -2,7 +2,6 @@ import "server-only";
 import { Timestamp } from "firebase-admin/firestore";
 import { launchOfferSeatsLeft, launchPlacesOpen, type LaunchOffer } from "@/config/pricing";
 import { audit } from "@/lib/audit";
-import { getPricing } from "@/lib/config/runtime";
 import { launchPlacesGranted, launchPlacesRef } from "@/lib/db/repositories/pro-profiles";
 import { getLedgerEntry, getLedgerEntryTx, getWalletTx, recordWalletOperationTx, walletStateAt } from "@/lib/db/repositories/wallets";
 import { COLLECTIONS } from "@/lib/db/schemas";
@@ -12,6 +11,7 @@ import { sendMail } from "@/lib/mail";
 import { listingRecipient } from "@/lib/mail/recipients";
 import { consume } from "@/lib/quota";
 import { pepperedHash } from "@/lib/security/hash";
+import { currentLaunchOffer } from "./launch-offer-now";
 import { grantLaunchGift } from "./wallet";
 
 // An individual's launch place (owner, 2026-11-11): own counter `system/launchPlaces` since
@@ -95,8 +95,7 @@ async function hasPublishedListing(uid: string): Promise<boolean> {
  */
 export async function claimLaunchPlace(uid: string, now = new Date()): Promise<LaunchPlaceOutcome | "failed"> {
   try {
-    const pricing = await getPricing();
-    const offer = pricing.launchOffer;
+    const offer = await currentLaunchOffer();
     if (offer.individual.credits <= 0 || !launchPlacesOpen(offer, now)) return "closed";
     // Cheap checks first (every publication of an individual calls this): one read once granted.
     if (await getLedgerEntry(uid, LAUNCH_PLACE_ENTRY_ID)) return "already";

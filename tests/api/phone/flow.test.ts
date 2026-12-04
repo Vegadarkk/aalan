@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto";
 import { NextRequest } from "next/server";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import type * as RuntimeModule from "@/lib/config/runtime";
 
 // WhatsApp verification flow against the Auth and Firestore emulators: start -> status ->
 // signed webhook -> verified, plus the refusals (CSRF, signature, replay, limits, duplicates).
@@ -17,6 +18,12 @@ const ENV = vi.hoisted(() => {
 });
 
 vi.mock("@/lib/mail", () => ({ sendMail: vi.fn(async () => undefined) }));
+// The check is off by default for the opening (config/flags, owner 4 Dec 2026): on here.
+const phoneFlag = vi.hoisted(() => ({ enabled: true }));
+vi.mock("@/lib/config/runtime", async (importOriginal) => {
+  const runtime = await importOriginal<typeof RuntimeModule>();
+  return { ...runtime, getFlags: vi.fn(async () => ({ ...(await runtime.getFlags()), phoneVerificationEnabled: phoneFlag.enabled })) };
+});
 
 import { POST as start } from "@/app/api/auth/phone/start/route";
 import { GET as status } from "@/app/api/auth/phone/status/route";
@@ -164,6 +171,16 @@ describe("POST /api/auth/phone/start", () => {
     const expiresAt = Date.parse(body.expiresAt);
     expect(expiresAt).toBeGreaterThan(before + 9 * 60 * 1000);
     expect(expiresAt).toBeLessThanOrEqual(Date.now() + 10 * 60 * 1000);
+  });
+
+  it("answers 503 while the check is switched off (config/flags phoneVerificationEnabled)", async () => {
+    phoneFlag.enabled = false;
+    try {
+      const response = await postStart(await member(), freshNumber().typed);
+      expect(response.status).toBe(503);
+    } finally {
+      phoneFlag.enabled = true;
+    }
   });
 
   it("refuses the request without the CSRF header, without Origin or without a session", async () => {

@@ -8,6 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { localeParams, pageLocale } from "@/i18n/params";
 import { getFlags, getPricing } from "@/lib/config/runtime";
 import { launchOfferState } from "@/lib/pro/launch-offer-state";
+import { launchOfferWithPhoneCheck, phoneVerificationOpen } from "@/lib/phone-verify/config";
 import { importsStock } from "@/lib/contracts/stock-import";
 import { alternates } from "@/lib/i18n/metadata";
 import { PRICING_PATH, PRO_LANDING_PATH, PRO_SPACE_PATH } from "@/lib/search/shortcuts";
@@ -88,7 +89,7 @@ export default async function PricingPage({ params }: { params: Params }) {
     getFlags(),
   ]);
   // The launch places, 1,000 for individuals and 100 for shops (owner, 2026-11-24), each told while some are left.
-  const offer = await launchOfferState(pricing.launchOffer);
+  const offer = await launchOfferState(launchOfferWithPhoneCheck(pricing.launchOffer, phoneVerificationOpen(flags)));
   // `grantsUntil` is exclusive: the last day a place is given is the day before.
   const placesUntil = offer?.grantsUntil ? new Date(Date.parse(offer.grantsUntil) - 1) : null;
   // Texts of the closed sales only while they are closed (zone 6 audit 6-05).

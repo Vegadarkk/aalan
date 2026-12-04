@@ -13,6 +13,9 @@ vi.mock("@/lib/config/runtime", async (importOriginal) => ({ ...(await importOri
 vi.mock("@/lib/search/queue", () => ({ notifySearchIndex: vi.fn(async () => undefined) }));
 vi.mock("@/lib/search/boosts", async (importOriginal) => ({ ...(await importOriginal<typeof BoostsModule>()), scheduleBoostExpiry: vi.fn(async () => true) }));
 vi.mock("@/lib/mail", () => ({ sendMail: vi.fn(async () => undefined) }));
+// The phone check on, as when WhatsApp runs: an unverified member's publication takes no launch place,
+// so the ledger holds the options alone (with the check off, the place would add its own entry).
+vi.mock("@/lib/phone-verify/config", async (importOriginal) => ({ ...(await importOriginal<object>()), phoneVerificationOpen: () => true }));
 
 import { POST as create } from "@/app/api/listings/route";
 import { PATCH as patch } from "@/app/api/listings/[id]/route";

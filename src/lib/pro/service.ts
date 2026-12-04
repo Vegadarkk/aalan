@@ -24,7 +24,7 @@ import { newListingId, slugify } from "@/lib/listings/ids";
 import { revalidateListingPaths } from "@/lib/listings/revalidate";
 import { displayNameContact } from "@/lib/moderation/display-name";
 import { firstStrictIssue } from "@/lib/moderation/free-text";
-import { isPhoneVerificationConfigured } from "@/lib/phone-verify/config";
+import { phoneVerificationOpen } from "@/lib/phone-verify/config";
 import { normalizeMobile } from "@/lib/phone/normalize";
 import { consume } from "@/lib/quota";
 import { applicationAlert } from "./application-alert";
@@ -218,7 +218,7 @@ export async function proSelf(auth: AuthContext): Promise<ProMeResponse> {
   const profile = user?.proId ? await getProProfile(user.proId) : null;
   // The offer a shop verified today receives (as decideApplication grants it), while seats are left.
   const launchOffer = await launchOfferForApplicant(pricing.launchOffer, profile && profile.ownerUid === uid ? profile.lifecycle : null);
-  const base = { signupOpen: flags.proSignupEnabled, salesOpen: flags.salesEnabled, carriersOpen: flags.carriersEnabled, phoneVerification: isPhoneVerificationConfigured() ? ("whatsapp" as const) : ("call" as const), launchOffer, eligibility };
+  const base = { signupOpen: flags.proSignupEnabled, salesOpen: flags.salesEnabled, carriersOpen: flags.carriersEnabled, phoneVerification: phoneVerificationOpen(flags) ? ("whatsapp" as const) : ("call" as const), launchOffer, eligibility };
   if (!profile || profile.ownerUid !== uid) return { ...base, shop: null };
   const active = profile.lifecycle === "pending_verification" || profile.lifecycle === "rejected" || profile.lifecycle === "revalidation_required" ? 0 : await countActive(uid);
   return {

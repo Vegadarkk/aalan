@@ -82,7 +82,7 @@ describe("publicConfig", () => {
 
   it("hands the ad flags and the AdSense publisher id to the browser (phase 6, D8)", () => {
     const env = parseEnv({ ADSENSE_CLIENT_ID: "ca-pub-1234567890123456", AD_SLOT_RECTANGLE: "1234567890" }).env;
-    expect(publicConfig(env, { adsMode: "test", adsCmpEea: true }).ads).toEqual({
+    expect(publicConfig(env, { adsMode: "test", adsCmpEea: true, phoneVerificationEnabled: false }).ads).toEqual({
       mode: "test",
       cmpEea: true,
       client: "ca-pub-1234567890123456",
@@ -132,13 +132,16 @@ describe("publicConfig", () => {
     expect(json).not.toContain("9099");
   });
 
-  it("offers the phone check only when a WhatsApp challenge can complete", () => {
+  it("offers the phone check only when switched on and a WhatsApp challenge can complete", () => {
     const whatsapp = { WHATSAPP_DISPLAY_NUMBER: "+212 600 000 000", WHATSAPP_APP_SECRET: "wa-secret", WHATSAPP_PHONE_NUMBER_ID: "123" };
-    expect(publicConfig(parseEnv({ ...configured, ...whatsapp }).env).phoneVerification).toBe(true);
+    const on = { ...DEFAULT_FLAGS, phoneVerificationEnabled: true };
+    expect(publicConfig(parseEnv({ ...configured, ...whatsapp }).env, on).phoneVerification).toBe(true);
+    // Off by default for the opening (owner, 4 Dec 2026), credentials or not.
+    expect(publicConfig(parseEnv({ ...configured, ...whatsapp }).env).phoneVerification).toBe(false);
     // Meta parked: no phone number id, so /api/auth/phone/start answers 503 and the browser hides the calls to action.
-    expect(publicConfig(parseEnv({ ...configured, ...whatsapp, WHATSAPP_PHONE_NUMBER_ID: "" }).env).phoneVerification).toBe(false);
+    expect(publicConfig(parseEnv({ ...configured, ...whatsapp, WHATSAPP_PHONE_NUMBER_ID: "" }).env, on).phoneVerification).toBe(false);
     // Development falls back to the placeholder number but still needs the webhook credentials.
-    expect(publicConfig(parseEnv({ WHATSAPP_APP_SECRET: "wa-secret", WHATSAPP_PHONE_NUMBER_ID: "123" }).env).phoneVerification).toBe(true);
+    expect(publicConfig(parseEnv({ WHATSAPP_APP_SECRET: "wa-secret", WHATSAPP_PHONE_NUMBER_ID: "123" }).env, on).phoneVerification).toBe(true);
     expect(JSON.stringify(publicConfig(parseEnv({ ...configured, ...whatsapp }).env))).not.toContain("wa-secret");
   });
 });

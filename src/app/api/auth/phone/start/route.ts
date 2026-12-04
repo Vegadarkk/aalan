@@ -6,7 +6,8 @@ import { HttpError, unavailable } from "@/lib/http/errors";
 import { readJson } from "@/lib/http/json";
 import { apiRoute, json } from "@/lib/http/route";
 import { normalizeAccountMobile } from "@/lib/phone/normalize";
-import { isPhoneVerificationConfigured, phoneVerifier } from "@/lib/phone-verify";
+import { getFlags } from "@/lib/config/runtime";
+import { phoneVerificationOpen, phoneVerifier } from "@/lib/phone-verify";
 import { requestIdentity } from "@/lib/rate-limit/keys";
 import { enforceLimit } from "@/lib/rate-limit/limiter";
 
@@ -22,7 +23,7 @@ export const POST = apiRoute(async (request) => {
   const { user } = await requireUser(request, { mutation: true });
   const body = await readJson(request, phoneStartSchema);
   const { e164 } = normalizeAccountMobile(body.phone);
-  if (!isPhoneVerificationConfigured()) throw unavailable("phone verification is not configured");
+  if (!phoneVerificationOpen(await getFlags())) throw unavailable("phone verification is not open");
   const identity = requestIdentity(request.headers);
   await enforceLimit("phone.uid", user.uid);
   await enforceLimit("phone.ip", identity.ipBucket);

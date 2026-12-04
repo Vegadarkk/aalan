@@ -8,6 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { localeParams, pageLocale } from "@/i18n/params";
 import { getFlags, getPricing } from "@/lib/config/runtime";
 import { launchOfferState } from "@/lib/pro/launch-offer-state";
+import { launchOfferWithPhoneCheck, phoneVerificationOpen } from "@/lib/phone-verify/config";
 import { alternates } from "@/lib/i18n/metadata";
 import { DIRECTORY_PATH, PRO_LANDING_PATH, PRO_SPACE_PATH } from "@/lib/search/shortcuts";
 import { cn } from "@/lib/utils";
@@ -63,7 +64,7 @@ export default async function ProLandingPage({ params }: { params: Params }) {
     getFlags(),
   ]);
   // The first `proSeats` validated shops (owner, 2026-11-05 and 2026-11-24), told while some are left.
-  const state = await launchOfferState(pricing.launchOffer);
+  const state = await launchOfferState(launchOfferWithPhoneCheck(pricing.launchOffer, phoneVerificationOpen(flags)));
   const offer = state && state.proSeatsLeft !== 0 ? state : null;
   // Closed-sales wording only while they are closed (zone 6 audit 6-05).
   const salesOpen = flags.salesEnabled;

@@ -10,6 +10,9 @@ const flags = vi.hoisted(() => ({ salesEnabled: false, proSignupEnabled: true, p
 vi.mock("@/lib/config/runtime", async (importOriginal) => ({ ...(await importOriginal<typeof RuntimeModule>()), getFlags: vi.fn(async () => ({ ...flags })) }));
 vi.mock("@/lib/search/queue", () => ({ notifySearchIndex: vi.fn(async () => undefined) }));
 vi.mock("@/lib/mail", () => ({ sendMail: vi.fn(async () => undefined) }));
+// The phone check on or off (config/flags phoneVerificationEnabled plus the WhatsApp credentials).
+const phoneCheck = vi.hoisted(() => ({ open: true }));
+vi.mock("@/lib/phone-verify/config", async (importOriginal) => ({ ...(await importOriginal<object>()), phoneVerificationOpen: () => phoneCheck.open }));
 
 import { POST as create } from "@/app/api/listings/route";
 import { PATCH as patch } from "@/app/api/listings/[id]/route";
@@ -33,6 +36,7 @@ beforeAll(() => resetServerEnv());
 beforeEach(() => {
   resetRateLimiters();
   flags.salesEnabled = false;
+  phoneCheck.open = true;
   vi.mocked(sendMail).mockClear();
 });
 
@@ -85,6 +89,15 @@ describe("an individual's launch place", () => {
     await claimVerifiedPhone(owner.uid, phone());
     expect(await claimLaunchPlace(owner.uid)).toBe("granted");
     expect((await getWallet(owner.uid))?.planCredits).toBe(30);
+  });
+
+  it("asks for no number while the phone check is off (owner, 4 Dec 2026)", async () => {
+    phoneCheck.open = false;
+    const owner = await member();
+    await published(owner);
+    // Given at the publication, without a number.
+    expect((await getWallet(owner.uid))?.planCredits).toBe(30);
+    expect(await claimLaunchPlace(owner.uid)).toBe("already");
   });
 
   it("is not given before a listing is online", async () => {

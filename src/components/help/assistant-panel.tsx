@@ -133,7 +133,9 @@ export default function AssistantPanel({ open, onOpenChange, returnFocus }: Assi
 
   function message(value: unknown): string {
     if (isApiError(value, "rate_limited")) return t("errors.rate_limited", { wait: formatWait(locale, value.retryAfter, t("errors.later")) });
-    if (isApiError(value, "unavailable")) return t("errors.unavailable");
+    // Any 503, the closed site's included: before the opening the assistant stays shut, while the
+    // help articles are open to invited shops.
+    if (isApiError(value, "unavailable") || (isApiError(value) && value.status === 503)) return t("errors.unavailable");
     if (isApiError(value, "turnstile_failed")) return t("errors.turnstile_failed");
     if (isApiError(value, "turnstile_required")) return t("challenge");
     return generic(value);

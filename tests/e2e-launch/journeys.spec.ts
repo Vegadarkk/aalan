@@ -153,6 +153,14 @@ test.describe("before the opening, with the invitation", () => {
     await other.getByTestId("posting-soon").getByRole("link", { name: "Espace Pro" }).click();
     await expect(other).toHaveURL(/\/fr\/pro$/);
     await shot(other, "std-06-espace-pro");
+
+    // The pages a shop reads before applying open with the invitation (owner, 5 Dec 2026).
+    for (const path of ["/fr/tarifs", "/fr/professionnels", "/fr/aide", "/fr/aide/contact"]) {
+      await other.goto(path);
+      await expect(other, path).toHaveURL(new RegExp(`${path}$`));
+      await expect(other.getByRole("heading", { level: 1 })).toBeVisible();
+      await shot(other, `std-07-${path.split("/").slice(2).join("-")}`);
+    }
     await phone.close();
     expect([...problems, ...otherProblems].filter((line) => !/\/api\/messages\/(?:stream|unread)/.test(line))).toEqual([]);
   });

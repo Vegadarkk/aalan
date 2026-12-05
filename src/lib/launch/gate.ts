@@ -92,9 +92,11 @@ export const SIGNUP_PAGE_SEGMENTS: ReadonlySet<string> = new Set(["connexion", "
 const SIGNUP_API = /^\/api\/(?:auth\/[a-z]+(?:\/[a-z]+)?|account\/[a-z]+|pro\/apply|pro\/me(?:\/[a-z]+){0,2}|pro\/kybc\/uploads(?:\/[A-Za-z0-9_-]{1,64}(?:\/complete)?)?|challenge\/pass)\/?$/;
 
 /**
- * Pages added for an invited shop (on top of the sign-up ones): posting and the seller's listings.
+ * Pages added for an invited shop (on top of the sign-up ones): posting and the seller's listings,
+ * and the pages a shop reads before applying (owner, 5 Dec 2026): prices, the Pro offer, the help
+ * centre and its contact page (/aide/contact). The help assistant's API stays closed.
  */
-export const PRO_INVITE_PAGE_SEGMENTS: ReadonlySet<string> = new Set(["deposer", "mes-annonces"]);
+export const PRO_INVITE_PAGE_SEGMENTS: ReadonlySet<string> = new Set(["deposer", "mes-annonces", "tarifs", "professionnels", "aide"]);
 
 const ID = "[A-Za-z0-9_-]{1,64}";
 /**

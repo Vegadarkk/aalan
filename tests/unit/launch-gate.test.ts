@@ -124,15 +124,15 @@ describe("Pro invitation (owner's card, 24 Nov 2026)", () => {
     expect(isProInviteCode(null, secret, code)).toBe(false);
   });
 
-  it("opens the sign-up rooms and posting, never search, messaging or public pages", () => {
-    for (const path of ["/fr/inscription", "/fr/pro", "/fr/pro/stock", "/fr/deposer", "/ar/mes-annonces", "/fr/legal/cgu"]) expect(closedDecision(path, LOCALES, "fr", "pro"), path).toEqual({ kind: "pass" });
-    for (const path of ["/fr/messages", "/fr/favoris", "/fr/recherche", "/fr/annonce/x-abcd2345", "/fr/boutique/x", "/fr/porte-monnaie"]) expect(closedDecision(path, LOCALES, "fr", "pro"), path).toEqual({ kind: "redirect-home", locale: "fr" });
+  it("opens the sign-up rooms, posting and the Pro reading pages, never search, messaging or the other public pages", () => {
+    for (const path of ["/fr/inscription", "/fr/pro", "/fr/pro/stock", "/fr/deposer", "/ar/mes-annonces", "/fr/legal/cgu", "/fr/tarifs", "/ar/professionnels", "/fr/aide", "/fr/aide/contact", "/fr/aide/tutoriels"]) expect(closedDecision(path, LOCALES, "fr", "pro"), path).toEqual({ kind: "pass" });
+    for (const path of ["/fr/messages", "/fr/favoris", "/fr/recherche", "/fr/annonce/x-abcd2345", "/fr/boutique/x", "/fr/boutiques", "/fr/porte-monnaie"]) expect(closedDecision(path, LOCALES, "fr", "pro"), path).toEqual({ kind: "redirect-home", locale: "fr" });
     const open = ["/api/auth/signup", "/api/pro/apply", "/api/listings", "/api/listings/mine", "/api/listings/abcd2345", "/api/listings/abcd2345/publish", "/api/listings/abcd2345/duplicate", "/api/listings/abcd2345/stock", "/api/uploads/sign", "/api/uploads/Up_1-x", "/api/uploads/Up_1-x/complete", "/api/owner-media/listings/abcd2345/p1-card.webp", "/api/pro/stock", "/api/pro/stock/import", "/api/pro/fleet", "/api/pro/departures", "/api/pro/departures/d1/space"];
     for (const path of open) {
       expect(closedDecision(path, LOCALES, "fr", "pro"), path).toEqual({ kind: "pass" });
       expect(closedDecision(path, LOCALES, "fr", "closed"), path).toEqual({ kind: "closed-api" });
     }
-    const shut = ["/api/search", "/api/conversations", "/api/messages/stream", "/api/favorites", "/api/listings/abcd2345/phone", "/api/listings/abcd2345/options", "/api/listings/abcd2345/payment-link", "/api/wallet", "/api/billing/checkout", "/api/shops/x", "/api/listings/abcd2345/publish/x", "/api/uploads"];
+    const shut = ["/api/assistant", "/api/search", "/api/conversations", "/api/messages/stream", "/api/favorites", "/api/listings/abcd2345/phone", "/api/listings/abcd2345/options", "/api/listings/abcd2345/payment-link", "/api/wallet", "/api/billing/checkout", "/api/shops/x", "/api/listings/abcd2345/publish/x", "/api/uploads"];
     for (const path of shut) expect(closedDecision(path, LOCALES, "fr", "pro"), path).toEqual({ kind: "closed-api" });
   });
 
